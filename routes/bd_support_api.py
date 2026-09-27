@@ -16,7 +16,7 @@ from sqlalchemy.exc import IntegrityError
 
 from extensions import limiter
 from models import db, Ticket, TicketComment, User, AdminLevel1, CSATRating
-from datetime import datetime
+from datetime import datetime, timedelta
 
 logger = logging.getLogger(__name__)
 
@@ -52,11 +52,21 @@ def _resolve_division(division_name):
     )
 
 
-def _find_open_ticket(phone):
+# Window within which an identical re-submission is treated as a retry of the
+# same request rather than a new issue.
+_DUPLICATE_WINDOW = timedelta(minutes=10)
+
+
+def _find_duplicate_ticket(phone, issue):
+    """Only a genuine retry (same phone, same issue text, still open, filed
+    moments ago) is deduplicated. Previously ANY open ticket for the phone was
+    returned, so every later issue from that number was silently dropped and
+    the user was handed the old ticket's number/date again."""
     return (
         Ticket.query
-        .filter_by(external_id=_external_id(phone))
+        .filter_by(external_id=_external_id(phone), problem_details=issue)
         .filter(Ticket.current_status.notin_(["Resolved", "Closed"]))
+        .filter(Ticket.reporting_date >= datetime.utcnow() - _DUPLICATE_WINDOW)
         .order_by(Ticket.id.desc())
         .first()
     )
@@ -85,7 +95,7 @@ def upsert_ticket():
     if initial_status not in ('Open', 'Resolved'):
         initial_status = 'Open'
 
-    existing = _find_open_ticket(phone)
+    existing = _find_duplicate_ticket(phone, issue)
     if existing:
         return jsonify({
             'ticket_id': existing.id,

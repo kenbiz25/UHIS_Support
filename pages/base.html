@@ -93,11 +93,12 @@
       {% if current_user.role.value != 'Viewer' %}
       <li class="nav-item dropdown">
         <a class="nav-link text-light dropdown-toggle
-           {% if request.endpoint in ('tickets.create', 'notifs.inbox') or (request.endpoint and request.endpoint.startswith('kb.') and 'admin' not in request.endpoint) %}fw-semibold{% endif %}"
+           {% if request.endpoint in ('dashboard.unified_inbox', 'tickets.create', 'notifs.inbox') or (request.endpoint and request.endpoint.startswith('kb.') and 'admin' not in request.endpoint) %}fw-semibold{% endif %}"
            href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
           <i class="fas fa-ticket-alt me-1"></i>Tickets
         </a>
         <ul class="dropdown-menu dropdown-menu-dark">
+          <li><a class="dropdown-item" href="{{ url_for('dashboard.unified_inbox') }}"><i class="fas fa-list me-2 text-primary"></i>All Tickets <kbd class="ms-2">I</kbd></a></li>
           <li><a class="dropdown-item" href="{{ url_for('tickets.create') }}"><i class="fas fa-plus-circle me-2 text-success"></i>New Ticket <kbd class="ms-2">N</kbd></a></li>
           <li><a class="dropdown-item" href="{{ url_for('notifs.inbox') }}">
             <i class="fas fa-bell me-2 text-warning"></i>Notifications
@@ -105,13 +106,6 @@
           </a></li>
           <li><a class="dropdown-item" href="{{ url_for('kb.kb_index') }}"><i class="fas fa-question-circle me-2 text-info"></i>Help Center</a></li>
         </ul>
-      </li>
-
-      <li class="nav-item">
-        <a class="nav-link text-light {% if request.endpoint == 'dashboard.unified_inbox' %}fw-semibold{% endif %}"
-           href="{{ url_for('dashboard.unified_inbox') }}">
-          <i class="fas fa-inbox me-1"></i>Inbox
-        </a>
       </li>
       {% endif %}
 
@@ -250,7 +244,7 @@
       <li class="nav-item"><a class="nav-link text-light" href="{{ url_for('dashboard.main') }}"><i class="fas fa-tachometer-alt me-2"></i>Dashboard</a></li>
       {% if current_user.role.value != 'Viewer' %}
       <li class="nav-item"><a class="nav-link text-light" href="{{ url_for('tickets.create') }}"><i class="fas fa-plus-circle me-2"></i>New Ticket</a></li>
-      <li class="nav-item"><a class="nav-link text-light" href="{{ url_for('dashboard.unified_inbox') }}"><i class="fas fa-inbox me-2"></i>Inbox</a></li>
+      <li class="nav-item"><a class="nav-link text-light" href="{{ url_for('dashboard.unified_inbox') }}"><i class="fas fa-ticket-alt me-2"></i>Tickets</a></li>
       {% endif %}
       <li class="nav-item">
         <a class="nav-link text-light" href="{{ url_for('notifs.inbox') }}">
@@ -325,7 +319,7 @@
         <table class="table table-sm mb-0">
           <tbody>
             <tr><td><kbd>N</kbd></td><td>New Ticket</td></tr>
-            <tr><td><kbd>I</kbd></td><td>Inbox</td></tr>
+            <tr><td><kbd>I</kbd></td><td>All Tickets</td></tr>
             <tr><td><kbd>D</kbd></td><td>Dashboard</td></tr>
             <tr><td><kbd>R</kbd></td><td>Reports</td></tr>
             <tr><td><kbd>/</kbd></td><td>Focus Search</td></tr>

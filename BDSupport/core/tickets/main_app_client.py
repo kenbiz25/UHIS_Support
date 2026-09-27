@@ -38,7 +38,8 @@ def create_ticket(
     phone: str, issue: str, conversation_summary: str,
     name: str = "", division: str = "", status: str = "Open", issue_type: str = "",
 ) -> Tuple[Optional[int], Optional[str]]:
-    """Create (or fetch the existing open) ticket for this phone.
+    """Create a ticket for this phone (the main app only returns an existing
+    one when this is an identical retry within a few minutes).
 
     name/division come from the pre-answer contact intake (core/contacts/state.py)
     when the user provided them - blank if skipped, in which case the main app
