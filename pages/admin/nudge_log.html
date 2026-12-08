@@ -2,12 +2,12 @@
 {% block title %}Nudge Log{% endblock %}
 
 {% block extra_styles %}
-.section-title { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--bs-secondary); margin-bottom: .5rem; }
+.section-title { font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--bs-secondary); margin-bottom: .5rem; }
 .filter-pill {
   cursor: pointer;
   border-radius: 20px;
   padding: 4px 14px;
-  font-size: .78rem;
+  font-size: .75rem;
   font-weight: 600;
   border: 1.5px solid transparent;
   transition: background .15s, color .15s, border-color .15s;
@@ -36,11 +36,11 @@
   overflow: hidden;
   text-overflow: ellipsis;
   font-family: var(--bs-font-monospace);
-  font-size: .78rem;
+  font-size: .75rem;
 }
 .response-cell {
   max-width: 200px;
-  font-size: .78rem;
+  font-size: .75rem;
   color: var(--bs-secondary);
 }
 {% endblock %}
@@ -102,15 +102,15 @@
           <td class="ps-4">
             {% if log.nudge_type == 'CSAT_SURVEY' %}
               <span class="badge bg-info-subtle text-info border border-info border-opacity-25 fw-semibold px-2 py-1">
-                <i class="fas fa-star me-1" style="font-size:.65rem;"></i>CSAT
+                <i class="fas fa-star me-1" style="font-size:.7rem;"></i>CSAT
               </span>
             {% elif log.nudge_type == 'AGING_ALERT' %}
               <span class="badge bg-warning-subtle text-warning border border-warning border-opacity-25 fw-semibold px-2 py-1">
-                <i class="fas fa-hourglass-half me-1" style="font-size:.65rem;"></i>Aging
+                <i class="fas fa-hourglass-half me-1" style="font-size:.7rem;"></i>Aging
               </span>
             {% elif log.nudge_type == 'BROADCAST' %}
               <span class="badge bg-success-subtle text-success border border-success border-opacity-25 fw-semibold px-2 py-1">
-                <i class="fab fa-whatsapp me-1" style="font-size:.65rem;"></i>Broadcast
+                <i class="fab fa-whatsapp me-1" style="font-size:.7rem;"></i>Broadcast
               </span>
             {% else %}
               <span class="badge bg-secondary-subtle text-secondary border border-secondary border-opacity-25 fw-semibold px-2 py-1">
@@ -118,7 +118,7 @@
               </span>
             {% endif %}
             {% if log.ticket_id %}
-              <div class="text-muted mt-1" style="font-size:.65rem;">
+              <div class="text-muted mt-1" style="font-size:.7rem;">
                 <a href="{{ url_for('tickets.detail', ticket_id=log.ticket_id) }}"
                    class="text-muted text-decoration-none">
                   <i class="fas fa-ticket-alt me-1"></i>#{{ log.ticket_id }}
@@ -156,15 +156,15 @@
           <td class="text-center">
             {% if log.status == 'sent' %}
               <span class="badge bg-info-subtle text-info border border-info border-opacity-25 fw-semibold px-2 py-1">
-                <i class="fas fa-paper-plane me-1" style="font-size:.65rem;"></i>Sent
+                <i class="fas fa-paper-plane me-1" style="font-size:.7rem;"></i>Sent
               </span>
             {% elif log.status == 'responded' %}
               <span class="badge bg-success-subtle text-success border border-success border-opacity-25 fw-semibold px-2 py-1">
-                <i class="fas fa-reply me-1" style="font-size:.65rem;"></i>Responded
+                <i class="fas fa-reply me-1" style="font-size:.7rem;"></i>Responded
               </span>
             {% elif log.status == 'failed' %}
               <span class="badge bg-danger-subtle text-danger border border-danger border-opacity-25 fw-semibold px-2 py-1">
-                <i class="fas fa-times-circle me-1" style="font-size:.65rem;"></i>Failed
+                <i class="fas fa-times-circle me-1" style="font-size:.7rem;"></i>Failed
               </span>
             {% else %}
               <span class="badge bg-secondary-subtle text-secondary border border-secondary border-opacity-25 fw-semibold px-2 py-1">
@@ -175,18 +175,18 @@
           <td class="small text-muted d-none d-lg-table-cell">
             {% if log.sent_at %}
               <div>{{ log.sent_at.strftime('%b %d, %Y') }}</div>
-              <div style="font-size:.68rem;">{{ log.sent_at.strftime('%H:%M UTC') }}</div>
-            {% else %}—{% endif %}
+              <div style="font-size:.7rem;">{{ log.sent_at.strftime('%H:%M UTC') }}</div>
+            {% else %}-{% endif %}
           </td>
           <td class="d-none d-xl-table-cell pe-4">
             {% if log.response %}
               <div class="response-cell" title="{{ log.response }}"
                    data-bs-toggle="tooltip" data-bs-placement="top">
-                <i class="fas fa-reply text-success me-1" style="font-size:.65rem;"></i>
+                <i class="fas fa-reply text-success me-1" style="font-size:.7rem;"></i>
                 {{ log.response[:60] }}{% if log.response|length > 60 %}…{% endif %}
               </div>
               {% if log.responded_at %}
-                <div class="text-muted" style="font-size:.65rem;">
+                <div class="text-muted" style="font-size:.7rem;">
                   {{ log.responded_at.strftime('%b %d %H:%M') }}
                 </div>
               {% endif %}

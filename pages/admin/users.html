@@ -48,7 +48,7 @@
             {% if u.role.value == 'Agent' %}
             <form method="POST" action="{{ url_for('dashboard.set_agent_level', user_id=u.id) }}" class="d-inline">
               <select name="agent_level" class="form-select form-select-sm d-inline-block mt-1"
-                      style="width:auto;font-size:.72rem;padding:1px 4px;" onchange="this.form.submit()"
+                      style="width:auto;min-height:0;font-size:.72rem;padding:.15rem 1.6rem .15rem .65rem;background-position:right .5rem center;background-size:10px 8px;" onchange="this.form.submit()"
                       title="Agent tier — L1 handles first contact, escalates up to L4">
                 {% for lvl in [1,2,3,4] %}
                   <option value="{{ lvl }}" {% if u.agent_level == lvl %}selected{% endif %}>L{{ lvl }}</option>
@@ -104,7 +104,7 @@
             {% endif %}
           </td>
 
-          <td class="small text-muted d-none d-lg-table-cell">{{ u.created_at.strftime('%Y-%m-%d') if u.created_at else '—' }}</td>
+          <td class="small text-muted text-nowrap d-none d-lg-table-cell">{{ u.created_at.strftime('%Y-%m-%d') if u.created_at else '—' }}</td>
 
           <td class="text-end pe-4">
             {% if u.id != current_user.id %}

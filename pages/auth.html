@@ -1,269 +1,249 @@
 {% extends "base.html" %}
-{% block title %}{{ 'Create Account' if active_view == 'signup' else 'Sign In' }} — {{ branding.app_name if branding else 'Bangladesh UHIS' }}{% endblock %}
+{% set app_name = branding.app_name if branding else 'Bangladesh UHIS' %}
+{% block title %}{{ 'Create Account' if active_view == 'signup' else 'Sign In' }} — {{ app_name }}{% endblock %}
 
-{# Single-page sliding login/signup panel. Both forms live in the DOM at once;
-   #authContainer toggles a class that slides the form panel and the promo/
-   overlay panel to swap sides via CSS transform (no DOM reorder, so nothing
-   "jumps" mid-transition). On narrow screens the slide is disabled entirely
-   and the promo panel is hidden - only the active form shows, full width. #}
+{# Unified login/signup - both forms live in the DOM at once; JS cross-fades
+   the forms and the photo panel's copy between them with no page reload.
+   `active_view` (set by auth.py's login()/signup() views) picks which one is
+   visible on first paint, server-side, so there's no flash of the wrong state
+   before JS runs. Each form still posts to its own real route (auth.login /
+   auth.signup) regardless of which panel is currently shown. #}
+
 {% block auth_layout %}
-<div class="auth-page">
-
-  {% set messages = get_flashed_messages(with_categories=true) %}
-  {% if messages %}
-  <div class="auth-flash-wrap">
-    {% for category, message in messages %}
-      <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show mb-2" role="alert">
-        {{ message }}
-        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-      </div>
-    {% endfor %}
-  </div>
-  {% endif %}
-
-  <div class="auth-container {{ 'signup-active' if active_view == 'signup' else '' }}" id="authContainer">
-
-    <!-- ── Sign In form ── -->
-    <div class="auth-form-panel auth-signin-panel">
-      <div class="auth-form-inner">
-        <div class="auth-brand mb-4">
-          <img src="{{ url_for('static', filename='images/brand-icon.png') }}" alt="" class="auth-brand-icon">
-          <div class="auth-brand-text">
-            <span class="auth-brand-eyebrow">Support Portal</span>
-            <span class="auth-brand-name">{{ branding.app_name if branding else 'Bangladesh UHIS' }}</span>
-          </div>
-        </div>
-
-        <h2 class="auth-title">Sign in to {{ branding.app_name if branding else 'Bangladesh UHIS' }}</h2>
-        <p class="auth-subtitle">Enter your credentials to access your support workspace</p>
-
-        <form method="POST" action="{{ url_for('auth.login') }}" class="auth-form">
-          <div class="auth-field">
-            <label class="auth-label">Username</label>
-            <div class="auth-input-wrap">
-              <input type="text" name="username" class="auth-input"
-                     placeholder="Enter your username"
-                     required autocomplete="username">
-            </div>
-          </div>
-
-          <div class="auth-field">
-            <div class="d-flex justify-content-between align-items-center">
-              <label class="auth-label">Password</label>
-              <a href="{{ url_for('auth.forgot_password') }}" class="auth-forgot-link">Forgot password?</a>
-            </div>
-            <div class="auth-input-wrap">
-              <input type="password" name="password" id="pwd-signin" class="auth-input auth-input-has-btn"
-                     placeholder="Enter your password"
-                     required autocomplete="current-password">
-              <button type="button" class="auth-eye-btn" onclick="togglePwd('pwd-signin', this)" tabindex="-1">
-                <i class="fas fa-eye"></i>
-              </button>
-            </div>
-          </div>
-
-          <div class="auth-remember">
-            <label class="auth-check-label">
-              <input type="checkbox" name="remember" class="auth-checkbox">
-              Keep me signed in
-            </label>
-          </div>
-
-          <button type="submit" class="auth-btn">Sign In <i class="fas fa-arrow-right ms-2"></i></button>
-        </form>
-
-        <div class="auth-divider"><span>OR</span></div>
-
-        <div class="auth-oauth-buttons">
-          <a href="{{ url_for('auth.oauth_login', provider='google') }}" class="auth-oauth-btn">
-            <i class="fab fa-google"></i> Continue with Google
-          </a>
-          <a href="{{ url_for('auth.oauth_login', provider='microsoft') }}" class="auth-oauth-btn">
-            <i class="fab fa-microsoft"></i> Continue with Microsoft
-          </a>
-        </div>
-
-        <p class="auth-switch-text d-lg-none">
-          Need access? <a href="#" class="auth-switch-link" onclick="showSignup(); return false;">Request an account</a>
-        </p>
-      </div>
+{% set messages = get_flashed_messages(with_categories=true) %}
+{% macro flashes() %}
+  {% for category, message in messages %}
+    <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show mb-3" role="alert">
+      {{ message }}
+      <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
     </div>
+  {% endfor %}
+{% endmacro %}
+{% macro auth_logo() %}
+  <span class="auth-logo">
+    <img src="{{ url_for('static', filename='images/brand-icon.png') }}" alt="" class="logo-icon">
+    <span class="logo-text-wrap">
+      <span class="logo-eyebrow">Support Portal</span>
+      <span class="logo-text">{{ app_name }}</span>
+    </span>
+  </span>
+{% endmacro %}
 
-    <!-- ── Sign Up form ── -->
-    <div class="auth-form-panel auth-signup-panel">
-      <div class="auth-form-inner">
-        <div class="auth-brand mb-4">
-          <img src="{{ url_for('static', filename='images/brand-icon.png') }}" alt="" class="auth-brand-icon">
-          <div class="auth-brand-text">
-            <span class="auth-brand-eyebrow">Support Portal</span>
-            <span class="auth-brand-name">{{ branding.app_name if branding else 'Bangladesh UHIS' }}</span>
+<div class="auth-page">
+  <nav class="auth-topbar" aria-label="Site">
+    <span class="auth-topbar-brand">{{ auth_logo() }}</span>
+    <a href="{{ url_for('kb.kb_index') }}" class="auth-home-link">
+      <i class="fas fa-circle-question" aria-hidden="true"></i><span>Help Center</span>
+    </a>
+  </nav>
+
+  <div class="auth-shell{{ ' is-signup' if active_view == 'signup' else '' }}" id="authShell">
+
+    <div class="auth-forms">
+      <!-- ── LOGIN PANEL ── -->
+      <div class="auth-form-panel auth-login-panel" id="loginPanel">
+        <div class="auth-form-inner">
+          <div class="mb-4">{{ auth_logo() }}</div>
+
+          {% if active_view != 'signup' %}{{ flashes() }}{% endif %}
+
+          <h2 class="auth-title">Sign in</h2>
+          <p class="auth-subtitle">to access your support workspace</p>
+
+          <div class="auth-social-row" role="group" aria-label="Social sign-in">
+            <a href="{{ url_for('auth.oauth_login', provider='google') }}" class="auth-social-btn" title="Continue with Google" aria-label="Continue with Google"><i class="fab fa-google"></i></a>
+            <a href="{{ url_for('auth.oauth_login', provider='microsoft') }}" class="auth-social-btn" title="Continue with Microsoft" aria-label="Continue with Microsoft"><i class="fab fa-microsoft"></i></a>
           </div>
-        </div>
+          <p class="auth-divider"><span>or sign in with your username</span></p>
 
-        <h2 class="auth-title">Create your account</h2>
-        <p class="auth-subtitle">Fill in your details to get started</p>
-
-        <form method="POST" action="{{ url_for('auth.signup') }}">
-          <p class="section-label">Personal Information</p>
-          <div class="row g-3 mb-3">
-            <div class="col-md-6">
-              <label class="auth-label">Full Name <span class="text-danger">*</span></label>
+          <form method="POST" action="{{ url_for('auth.login') }}" class="auth-form">
+            <div class="auth-field">
+              <label class="auth-label" for="loginUsername">Username</label>
               <div class="auth-input-wrap">
                 <i class="fas fa-user auth-input-icon"></i>
-                <input type="text" name="full_name" class="auth-input auth-input-has-icon" required
-                       placeholder="Your full name">
+                <input type="text" id="loginUsername" name="username" class="auth-input"
+                       placeholder="Enter your username"
+                       required {% if active_view != 'signup' %}autofocus{% endif %} autocomplete="username">
               </div>
             </div>
-            <div class="col-md-6">
-              <label class="auth-label">Username <span class="text-danger">*</span></label>
-              <div class="auth-input-wrap">
-                <i class="fas fa-at auth-input-icon"></i>
-                <input type="text" name="username" class="auth-input auth-input-has-icon" required
-                       placeholder="Choose a username" autocomplete="username">
+
+            <div class="auth-field">
+              <div class="d-flex justify-content-between align-items-center">
+                <label class="auth-label" for="loginPwd">Password</label>
+                <a href="{{ url_for('auth.forgot_password') }}" class="auth-forgot-link">Forgot password?</a>
               </div>
-            </div>
-            <div class="col-md-6">
-              <label class="auth-label">Email</label>
-              <div class="auth-input-wrap">
-                <i class="fas fa-envelope auth-input-icon"></i>
-                <input type="email" name="email" class="auth-input auth-input-has-icon"
-                       placeholder="you@example.com">
-              </div>
-            </div>
-            <div class="col-md-6">
-              <label class="auth-label">Phone / Contact</label>
-              <div class="auth-input-wrap">
-                <i class="fas fa-phone auth-input-icon"></i>
-                <input type="text" name="contact" class="auth-input auth-input-has-icon"
-                       placeholder="+1 234 567 8900">
-              </div>
-            </div>
-            <div class="col-md-6">
-              <label class="auth-label">Password <span class="text-danger">*</span></label>
               <div class="auth-input-wrap">
                 <i class="fas fa-lock auth-input-icon"></i>
-                <input type="password" name="password" id="pwd-signup" class="auth-input auth-input-has-icon auth-input-has-btn" required
-                       minlength="8" placeholder="Min 8 characters" autocomplete="new-password">
-                <button type="button" class="auth-eye-btn" onclick="togglePwd('pwd-signup', this)" tabindex="-1">
-                  <i class="fas fa-eye"></i>
+                <input type="password" name="password" id="loginPwd" class="auth-input"
+                       placeholder="Enter your password"
+                       required autocomplete="current-password">
+                <button type="button" class="auth-eye-btn" onclick="togglePwd('loginPwd','loginEyeIcon')" tabindex="-1" aria-label="Show password">
+                  <i class="fas fa-eye" id="loginEyeIcon"></i>
                 </button>
               </div>
             </div>
-            <div class="col-md-6">
-              <label class="auth-label">Confirm Password <span class="text-danger">*</span></label>
-              <div class="auth-input-wrap">
-                <i class="fas fa-lock auth-input-icon"></i>
-                <input type="password" name="confirm_password" class="auth-input auth-input-has-icon" required
-                       minlength="8" placeholder="Repeat password" autocomplete="new-password">
+
+            <div class="auth-remember">
+              <label class="auth-check-label">
+                <input type="checkbox" name="remember" class="auth-checkbox">
+                Keep me signed in
+              </label>
+            </div>
+
+            <button type="submit" class="auth-btn">
+              <i class="fas fa-right-to-bracket me-2"></i>Sign In
+            </button>
+          </form>
+
+          <p class="auth-switch-text">
+            Need access?
+            <a href="{{ url_for('auth.signup') }}" class="auth-switch-link" data-target="signup">Request an account</a>
+          </p>
+        </div>
+      </div>
+
+      <!-- ── SIGNUP PANEL ── -->
+      <div class="auth-form-panel auth-signup-panel" id="signupPanel">
+        <div class="auth-form-inner">
+          <div class="mb-4">{{ auth_logo() }}</div>
+
+          {% if active_view == 'signup' %}{{ flashes() }}{% endif %}
+
+          <h2 class="auth-title">Create your account</h2>
+          <p class="auth-subtitle">Fill in your details to get started</p>
+
+          <div class="auth-social-row" role="group" aria-label="Social sign-up">
+            <a href="{{ url_for('auth.oauth_login', provider='google') }}" class="auth-social-btn" title="Continue with Google" aria-label="Continue with Google"><i class="fab fa-google"></i></a>
+            <a href="{{ url_for('auth.oauth_login', provider='microsoft') }}" class="auth-social-btn" title="Continue with Microsoft" aria-label="Continue with Microsoft"><i class="fab fa-microsoft"></i></a>
+          </div>
+          <p class="auth-divider"><span>or register with your details</span></p>
+
+          <form method="POST" action="{{ url_for('auth.signup') }}">
+            <p class="section-label">Personal Information</p>
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <label class="auth-label">Full Name <span class="text-danger">*</span></label>
+                <div class="auth-input-wrap">
+                  <i class="fas fa-user auth-input-icon"></i>
+                  <input type="text" name="full_name" class="auth-input" required
+                         placeholder="Your full name" {% if active_view == 'signup' %}autofocus{% endif %}>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <label class="auth-label">Username <span class="text-danger">*</span></label>
+                <div class="auth-input-wrap">
+                  <i class="fas fa-at auth-input-icon"></i>
+                  <input type="text" name="username" class="auth-input" required
+                         placeholder="Choose a username" autocomplete="username">
+                </div>
+              </div>
+              <div class="col-md-6">
+                <label class="auth-label">Email</label>
+                <div class="auth-input-wrap">
+                  <i class="fas fa-envelope auth-input-icon"></i>
+                  <input type="email" name="email" class="auth-input"
+                         placeholder="you@example.com">
+                </div>
+              </div>
+              <div class="col-md-6">
+                <label class="auth-label">Phone / Contact</label>
+                <div class="auth-input-wrap">
+                  <i class="fas fa-phone auth-input-icon"></i>
+                  <input type="text" name="contact" class="auth-input"
+                         placeholder="+880 1XXX XXXXXX">
+                </div>
+              </div>
+              <div class="col-md-6">
+                <label class="auth-label">Password <span class="text-danger">*</span></label>
+                <div class="auth-input-wrap">
+                  <i class="fas fa-lock auth-input-icon"></i>
+                  <input type="password" name="password" id="signupPwd" class="auth-input" required
+                         minlength="8" placeholder="Min 8 characters" autocomplete="new-password">
+                  <button type="button" class="auth-eye-btn" onclick="togglePwd('signupPwd','signupEyeIcon')" tabindex="-1" aria-label="Show password">
+                    <i class="fas fa-eye" id="signupEyeIcon"></i>
+                  </button>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <label class="auth-label">Confirm Password <span class="text-danger">*</span></label>
+                <div class="auth-input-wrap">
+                  <i class="fas fa-lock auth-input-icon"></i>
+                  <input type="password" name="confirm_password" class="auth-input" required
+                         minlength="8" placeholder="Repeat password" autocomplete="new-password">
+                </div>
               </div>
             </div>
-          </div>
 
-          <p class="section-label mt-2">Your Location <span class="text-muted fw-normal">(select down to the most specific level)</span></p>
-          <div class="row g-3 mb-4">
-            <div class="col-md-3">
-              <label class="auth-label">Country <span class="text-danger">*</span></label>
-              <select name="country_id" id="countrySelect" class="form-select form-select-sm" required
-                      onchange="loadLevel1(this.value)">
-                <option value="">-- Select --</option>
-                {% for c in countries %}
-                <option value="{{ c.id }}"
-                        data-l1="{{ c.admin1_label }}"
-                        data-l2="{{ c.admin2_label }}"
-                        data-l3="{{ c.admin3_label }}">
-                  {{ c.name }}
-                </option>
-                {% endfor %}
-              </select>
+            <p class="section-label mt-2">Your Location <span class="text-muted fw-normal text-lowercase">(select down to the most specific level)</span></p>
+            <div class="row g-3 mb-4">
+              <div class="col-6">
+                <label class="auth-label">Country <span class="text-danger">*</span></label>
+                <select name="country_id" id="countrySelect" class="form-select form-select-sm" required
+                        onchange="loadLevel1(this.value)">
+                  <option value="">-- Select --</option>
+                  {% for c in countries %}
+                  <option value="{{ c.id }}"
+                          data-l1="{{ c.admin1_label }}"
+                          data-l2="{{ c.admin2_label }}"
+                          data-l3="{{ c.admin3_label }}">
+                    {{ c.name }}
+                  </option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="col-6">
+                <label class="auth-label" id="l1Label">Region</label>
+                <select name="admin1_id" id="admin1Select" class="form-select form-select-sm"
+                        onchange="loadLevel2(this.value)" disabled>
+                  <option value="">-- Select country --</option>
+                </select>
+              </div>
+              <div class="col-6">
+                <label class="auth-label" id="l2Label">District</label>
+                <select name="admin2_id" id="admin2Select" class="form-select form-select-sm"
+                        onchange="loadLevel3(this.value)" disabled>
+                  <option value="">-- Select above --</option>
+                </select>
+              </div>
+              <div class="col-6">
+                <label class="auth-label" id="l3Label">Sub-district</label>
+                <select name="admin3_id" id="admin3Select" class="form-select form-select-sm" disabled>
+                  <option value="">-- Select above --</option>
+                </select>
+              </div>
             </div>
-            <div class="col-md-3">
-              <label class="auth-label" id="l1Label">Region</label>
-              <select name="admin1_id" id="admin1Select" class="form-select form-select-sm"
-                      onchange="loadLevel2(this.value)" disabled>
-                <option value="">-- Select country --</option>
-              </select>
-            </div>
-            <div class="col-md-3">
-              <label class="auth-label" id="l2Label">District</label>
-              <select name="admin2_id" id="admin2Select" class="form-select form-select-sm"
-                      onchange="loadLevel3(this.value)" disabled>
-                <option value="">-- Select above --</option>
-              </select>
-            </div>
-            <div class="col-md-3">
-              <label class="auth-label" id="l3Label">Sub-district</label>
-              <select name="admin3_id" id="admin3Select" class="form-select form-select-sm" disabled>
-                <option value="">-- Select above --</option>
-              </select>
-            </div>
-          </div>
 
-          <button type="submit" class="auth-btn"><i class="fas fa-user-plus me-2"></i>Create Account</button>
-        </form>
+            <button type="submit" class="auth-btn">
+              <i class="fas fa-user-plus me-2"></i>Create Account
+            </button>
+          </form>
 
-        <p class="auth-switch-text d-lg-none">
-          Already have an account? <a href="#" class="auth-switch-link" onclick="showSignin(); return false;">Sign in</a>
-        </p>
+          <p class="auth-switch-text">
+            Already have an account?
+            <a href="{{ url_for('auth.login') }}" class="auth-switch-link" data-target="login">Sign in</a>
+          </p>
+        </div>
       </div>
     </div>
 
-    <!-- ── Overlay / promo panel (desktop only — swaps side + content) ── -->
-    <div class="auth-overlay-container">
-      <div class="auth-overlay">
-
-        {# This panel is the one actually visible while the SIGN-IN form is
-           showing (see .auth-overlay-right's transform math above) - so its
-           call to action must invite signup, with a working link to it.
-           Previously this panel (and .auth-overlay-left below) had the
-           opposite content, meaning the sign-in view offered no way to reach
-           signup on desktop at all. #}
-        <div class="auth-overlay-panel auth-overlay-left">
-          <div class="promo-illustration">
-            <div class="promo-center-icon"><i class="fas fa-users"></i></div>
-          </div>
-          <div class="promo-text">
-            <h3 class="promo-heading">Join your support team</h3>
-            <ul class="promo-features">
-              <li><i class="fas fa-check-circle me-2"></i>Log tickets from anywhere</li>
-              <li><i class="fas fa-check-circle me-2"></i>Track issues in real time</li>
-              <li><i class="fas fa-check-circle me-2"></i>Get notified on every update</li>
-              <li><i class="fas fa-check-circle me-2"></i>Multi-country location support</li>
-            </ul>
-          </div>
-          <p class="auth-switch-text">
-            Already have an account?
-            <a href="#" class="auth-switch-link" onclick="showSignin(); return false;">Sign in</a>
-          </p>
-        </div>
-
-        {# Visible while the SIGN-UP form is showing - so this one invites
-           signing in instead, for someone who already has an account. #}
-        <div class="auth-overlay-panel auth-overlay-right">
-          <div class="promo-illustration">
-            <div class="promo-center-icon"><i class="fas fa-users"></i></div>
-          </div>
-          <div class="promo-text">
-            <h3 class="promo-heading">Manage all support tickets in one place</h3>
-            <ul class="promo-features">
-              <li><i class="fas fa-check-circle me-2"></i>Role-based access - Reporter, Agent, Admin</li>
-              <li><i class="fas fa-check-circle me-2"></i>Real-time status &amp; priority tracking</li>
-              <li><i class="fas fa-check-circle me-2"></i>WhatsApp, email &amp; web ticket intake</li>
-              <li><i class="fas fa-check-circle me-2"></i>District-wise analytics &amp; CSV export</li>
-            </ul>
-          </div>
-          <p class="auth-switch-text">
-            Need access?
-            <a href="#" class="auth-switch-link" onclick="showSignup(); return false;">Request an account</a>
-          </p>
-        </div>
-
+    <!-- ── Photo panel ── -->
+    <div class="auth-image-panel" id="imagePanel" aria-hidden="true">
+      <div class="auth-image-content is-hello" id="contentHello">
+        <h3>New to {{ app_name }}?</h3>
+        <p>Request an account to log, track and resolve support tickets from WhatsApp, web and email in one place.</p>
+        <button type="button" class="auth-btn-outline" data-target="signup">Request Access</button>
+      </div>
+      <div class="auth-image-content is-welcome" id="contentWelcome">
+        <h3>Welcome back!</h3>
+        <p>Already part of the support team? Sign in to pick up where you left off.</p>
+        <button type="button" class="auth-btn-outline" data-target="login">Sign In</button>
       </div>
     </div>
 
   </div>
 
-  <!-- ── Page footer: partner logos ── -->
-  <div class="auth-page-footer">
+  <!-- ── Partner logos ── -->
+  <footer class="auth-page-footer">
     <div class="auth-footer-logos">
       <img src="{{ url_for('static', filename='images/medtronic-labs-logo.png') }}" alt="Medtronic LABS" class="footer-logo">
       <span class="footer-logo-chip"><img src="{{ url_for('static', filename='images/brac-logo.png') }}" alt="BRAC"></span>
@@ -271,244 +251,239 @@
       <span class="footer-logo-chip"><img src="{{ url_for('static', filename='images/moh-bangladesh-logo.png') }}" alt="Ministry of Health Bangladesh"></span>
     </div>
     <div class="auth-footer-copy">Version 1.0 &middot; &copy; Medtronic LABS. All rights reserved.</div>
-  </div>
+  </footer>
 </div>
 
 <style>
-  /* ══════════════════════════════════════════════════════════════════
-     Layout — desktop: absolutely-positioned panels that slide via
-     transform (never DOM-reordered, so nothing jumps mid-transition).
-     ══════════════════════════════════════════════════════════════════ */
-  .auth-page { display: flex; flex-direction: column; min-height: 100vh; }
-
-  .auth-flash-wrap {
-    position: relative; z-index: 20;
-    padding: 12px 40px 0;
+  :root {
+    --auth-accent: #2514BE;
+    --auth-accent-2: #6165DE;
+    --auth-ink: #111827;
+    --auth-muted: #6b7280;
   }
 
-  .auth-container {
-    position: relative;
-    flex: 1;
-    min-height: 640px;
-    overflow: hidden;
+  .auth-page {
+    min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: #eeedf4; padding: 20px 16px 24px;
+  }
+  /* Site navigation - outside the scrolling form panel so it's always reachable */
+  .auth-topbar {
+    width: 100%; max-width: 1360px; display: flex; align-items: center; justify-content: space-between;
+    gap: 1rem; margin-bottom: 16px;
+  }
+  .auth-topbar-brand { display: flex; align-items: center; gap: 10px; }
+  .auth-home-link {
+    display: inline-flex; align-items: center; gap: .5rem; padding: .5rem 1rem; border-radius: 999px;
+    font-size: .85rem; font-weight: 500; color: var(--auth-ink); text-decoration: none;
+    background: #fff; border: 1px solid rgba(17,24,39,.1); transition: border-color .15s, color .15s;
+  }
+  .auth-home-link i { font-size: .75rem; }
+  .auth-home-link:hover { color: var(--auth-accent); border-color: var(--auth-accent); }
+  .auth-home-link:focus-visible { outline: 2px solid var(--auth-accent); outline-offset: 3px; }
+
+  .auth-shell {
+    position: relative; overflow: hidden;
+    width: 100%; max-width: 1360px; min-height: 760px;
+    background: #fff; border-radius: 20px;
+    box-shadow: 0 25px 70px -20px rgba(22, 19, 58, .35);
   }
 
+  /* ── Timing - one place to tune the cross-fade ── */
+  :root { --auth-fade-duration: .32s; --auth-fade-ease: cubic-bezier(.4,0,.2,1); }
+
+  /* ── Forms: left half; the active one fades/slides in ── */
+  .auth-forms { position: absolute; inset: 0; left: 0; width: 50%; }
   .auth-form-panel {
-    position: absolute;
-    top: 0; left: 0;
-    width: 50%; height: 100%;
-    display: flex; flex-direction: column; justify-content: center;
-    background: #fff;
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    display: flex; align-items: center; overflow-y: auto;
     padding: 48px 64px;
-    overflow-y: auto;
-    transition: transform .6s ease-in-out, opacity .6s ease-in-out;
-    z-index: 2;
+    transition: opacity var(--auth-fade-duration) var(--auth-fade-ease),
+                transform var(--auth-fade-duration) var(--auth-fade-ease),
+                visibility 0s linear;
   }
-  .auth-form-inner { width: 100%; max-width: 460px; margin: 0 auto; }
-
-  .auth-signin-panel { z-index: 3; }
-  .auth-signup-panel { opacity: 0; z-index: 1; pointer-events: none; }
-
-  .auth-container.signup-active .auth-signin-panel {
-    transform: translateX(100%);
-    opacity: 0; z-index: 1; pointer-events: none;
+  .auth-form-inner { width: 100%; }
+  .auth-login-panel  { opacity: 1; transform: translateX(0); z-index: 3; }
+  .auth-signup-panel {
+    opacity: 0; transform: translateX(16px); z-index: 1;
+    pointer-events: none; visibility: hidden; transition-delay: 0s, 0s, var(--auth-fade-duration);
   }
-  .auth-container.signup-active .auth-signup-panel {
-    transform: translateX(100%);
-    opacity: 1; z-index: 3; pointer-events: auto;
+  .auth-shell.is-signup .auth-login-panel {
+    opacity: 0; transform: translateX(-16px); z-index: 1;
+    pointer-events: none; visibility: hidden; transition-delay: 0s, 0s, var(--auth-fade-duration);
+  }
+  .auth-shell.is-signup .auth-signup-panel {
+    opacity: 1; transform: translateX(0); z-index: 3;
+    pointer-events: auto; visibility: visible; transition-delay: 0s, 0s, 0s;
   }
 
-  .auth-overlay-container {
-    position: absolute;
-    top: 0; left: 50%;
-    width: 50%; height: 100%;
-    overflow: hidden;
-    transition: transform .6s ease-in-out;
-    z-index: 10;
+  /* ── Photo panel: fixed right half; only its copy cross-fades ── */
+  .auth-image-panel {
+    position: absolute; top: 0; left: 50%; width: 50%; height: 100%;
+    z-index: 10; overflow: hidden;
+    background-image:
+      linear-gradient(180deg, rgba(22,19,58,.55) 0%, rgba(37,20,190,.42) 45%, rgba(22,19,58,.8) 100%),
+      linear-gradient(100deg, rgba(22,19,58,.5) 0%, rgba(22,19,58,.05) 55%, rgba(22,19,58,.3) 100%),
+      url("{{ url_for('static', filename='images/auth-bangladesh-village.jpg') }}");
+    background-size: cover; background-position: center 60%; background-repeat: no-repeat;
   }
-  .auth-container.signup-active .auth-overlay-container { transform: translateX(-100%); }
-
-  .auth-overlay {
-    position: relative;
-    left: -100%;
-    width: 200%; height: 100%;
-    background:
-      linear-gradient(145deg, rgba(15,23,60,.62) 0%, rgba(30,16,150,.55) 55%, rgba(60,50,180,.5) 100%),
-      url("{{ url_for('static', filename='images/auth-bangladesh-village.jpg') }}") center 60%/cover no-repeat;
-    transform: translateX(0);
-    transition: transform .6s ease-in-out;
+  .auth-image-content {
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center;
+    padding: 0 48px; color: #fff; opacity: 0; transform: translateY(10px);
+    transition: opacity var(--auth-fade-duration) var(--auth-fade-ease),
+                transform var(--auth-fade-duration) var(--auth-fade-ease),
+                visibility 0s linear var(--auth-fade-duration);
+    visibility: hidden;
   }
-  .auth-container.signup-active .auth-overlay { transform: translateX(50%); }
+  .auth-image-content h3 { font-size: 2rem; font-weight: 800; margin-bottom: 14px; text-shadow: 0 1px 4px rgba(0,0,0,.35); }
+  .auth-image-content p { font-size: 1rem; opacity: .92; margin-bottom: 26px; max-width: 360px; line-height: 1.55; }
+  .auth-image-content.is-hello { opacity: 1; transform: translateY(0); visibility: visible; transition-delay: 0s, 0s, 0s; }
+  .auth-shell.is-signup .auth-image-content.is-hello { opacity: 0; transform: translateY(10px); visibility: hidden; transition-delay: 0s, 0s, var(--auth-fade-duration); }
+  .auth-shell.is-signup .auth-image-content.is-welcome { opacity: 1; transform: translateY(0); visibility: visible; transition-delay: 0s, 0s, 0s; }
 
-  .auth-overlay-panel {
-    position: absolute; top: 0;
-    width: 50%; height: 100%;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    padding: 60px 40px; gap: 24px;
-    text-align: center;
+  .auth-btn-outline {
+    padding: 11px 32px; border: 1.5px solid #fff; background: transparent; color: #fff;
+    border-radius: 50rem; font-size: .85rem; font-weight: 700; letter-spacing: .03em;
+    text-transform: uppercase; cursor: pointer; transition: background .2s, color .2s, transform .15s;
   }
-  .auth-overlay-left { left: 0; transform: translateX(0); transition: transform .6s ease-in-out; }
-  .auth-overlay-right { right: 0; transform: translateX(0); transition: transform .6s ease-in-out; }
-  .auth-container.signup-active .auth-overlay-left { transform: translateX(-20%); }
-  .auth-container.signup-active .auth-overlay-right { transform: translateX(20%); }
+  .auth-btn-outline:hover { background: #fff; color: var(--auth-accent); transform: translateY(-2px); }
 
-  .promo-illustration-img { width: 240px; max-width: 80%; filter: drop-shadow(0 12px 24px rgba(0,0,0,.15)); }
+  /* ── Shared form-panel styling ── */
+  .auth-logo { display: flex; align-items: center; gap: 10px; }
+  .logo-icon { width: 40px; height: 40px; object-fit: contain; }
+  .logo-text-wrap { display: flex; flex-direction: column; line-height: 1.2; }
+  .logo-eyebrow { font-size: .7rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--auth-accent); }
+  .logo-text { font-size: 1.125rem; font-weight: 700; color: var(--auth-ink); letter-spacing: -.3px; }
+  .auth-title { font-size: 1.6rem; font-weight: 700; color: var(--auth-ink); margin-bottom: 4px; }
+  .auth-subtitle { color: var(--auth-muted); font-size: .85rem; margin-bottom: 20px; }
+  .section-label { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--auth-muted); margin-bottom: 8px; }
 
-  /* ── Brand ── */
-  .auth-brand { display: flex; align-items: center; gap: 12px; }
-  .auth-brand-icon { width: 40px; height: 40px; object-fit: contain; }
-  .auth-brand-text { display: flex; flex-direction: column; line-height: 1.25; }
-  .auth-brand-eyebrow { font-size: .68rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #2514BE; }
-  .auth-brand-name { font-size: 1.15rem; font-weight: 700; color: #1e2a38; letter-spacing: -.2px; }
+  .auth-social-row { display: flex; justify-content: center; gap: 16px; margin: 4px 0 20px; }
+  .auth-social-btn {
+    width: 52px; height: 52px; border-radius: 50%; border: 1.5px solid #e5e7eb; background: #fff;
+    color: #4b5563; font-size: 1.333rem; display: flex; align-items: center; justify-content: center;
+    text-decoration: none; transition: border-color .2s, color .2s, transform .15s;
+  }
+  .auth-social-btn:hover { border-color: var(--auth-accent); color: var(--auth-accent); transform: translateY(-2px); }
+  .auth-social-btn .fa-google { color: #ea4335; }
+  .auth-social-btn .fa-microsoft { color: #00a4ef; }
 
-  /* ── Headings ── */
-  .auth-title { font-size: 1.7rem; font-weight: 700; color: #111827; margin-bottom: 4px; }
-  .auth-subtitle { color: #6b7280; font-size: .9rem; margin-bottom: 24px; }
-  .section-label { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: #6b7280; margin-bottom: 8px; }
+  .auth-divider { display: flex; align-items: center; gap: 12px; font-size: .75rem; color: var(--auth-muted); margin: 4px 0 18px; }
+  .auth-divider::before, .auth-divider::after { content: ''; flex: 1; height: 1px; background: #e5e7eb; }
+  .auth-divider span { white-space: nowrap; }
 
-  /* ── Fields ── */
-  .auth-form { display: flex; flex-direction: column; gap: 18px; }
+  .auth-form { display: flex; flex-direction: column; gap: 16px; }
   .auth-field { display: flex; flex-direction: column; gap: 6px; }
   .auth-label { font-size: .85rem; font-weight: 600; color: #374151; display: block; margin-bottom: 4px; }
   .auth-input-wrap { position: relative; }
+  .auth-input-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #9ca3af; font-size: .85rem; pointer-events: none; }
   .auth-input {
-    width: 100%; padding: 11px 14px;
-    border: 1.5px solid #e5e7eb; border-radius: 8px;
-    font-size: .92rem; color: #111827; outline: none;
-    transition: border-color .2s, box-shadow .2s;
-    background: #f9fafb;
+    width: 100%; padding: 10px 40px 10px 34px;
+    border: 1.5px solid #e5e7eb; border-radius: 10px; font-size: .85rem; color: var(--auth-ink);
+    outline: none; transition: border-color .2s, box-shadow .2s; background: #f9fafb;
   }
-  .auth-input-has-icon { padding-left: 34px; }
-  .auth-input-has-btn { padding-right: 44px; }
-  .auth-input:focus { border-color: #2514BE; box-shadow: 0 0 0 3px rgba(37,20,190,.12); background: #fff; }
-  .auth-input-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: #9ca3af; font-size: .82rem; pointer-events: none; }
-  .auth-eye-btn { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); background: none; border: none; color: #9ca3af; cursor: pointer; padding: 4px; }
-  .auth-eye-btn:hover { color: #2514BE; }
-
-  .auth-forgot-link { font-size: .82rem; color: #2514BE; text-decoration: none; font-weight: 500; }
+  .auth-input:focus { border-color: var(--auth-accent); box-shadow: 0 0 0 3px rgba(37,20,190,.14); background: #fff; }
+  .auth-eye-btn { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; color: #9ca3af; cursor: pointer; padding: 4px; }
+  .auth-eye-btn:hover { color: var(--auth-accent); }
+  .auth-forgot-link { font-size: .85rem; color: var(--auth-accent); text-decoration: none; font-weight: 500; }
   .auth-forgot-link:hover { text-decoration: underline; }
-
   .auth-remember { display: flex; align-items: center; }
-  .auth-check-label { display: flex; align-items: center; gap: 8px; font-size: .87rem; color: #6b7280; cursor: pointer; }
-  .auth-checkbox { width: 16px; height: 16px; cursor: pointer; accent-color: #2514BE; }
+  .auth-check-label { display: flex; align-items: center; gap: 8px; font-size: .85rem; color: var(--auth-muted); cursor: pointer; }
+  .auth-checkbox { width: 16px; height: 16px; cursor: pointer; accent-color: var(--auth-accent); }
 
   .auth-btn {
-    width: 100%; padding: 12px;
-    background: #2514BE; color: #fff; border: none; border-radius: 8px;
-    font-size: 1rem; font-weight: 600; cursor: pointer;
-    transition: background .2s, transform .1s; margin-top: 4px;
+    width: 100%; padding: 12px; color: #fff; border: none;
+    background: linear-gradient(135deg, var(--auth-accent) 0%, var(--auth-accent-2) 100%);
+    border-radius: 50rem; font-size: 1rem; font-weight: 700; cursor: pointer;
+    transition: transform .15s ease-out, box-shadow .2s ease-out; margin-top: 4px;
+    box-shadow: 0 10px 24px -8px rgba(37,20,190,.55);
   }
-  .auth-btn:hover { background: #2011A5; }
-  .auth-btn:active { transform: scale(.99); }
+  .auth-btn:hover { transform: translateY(-2px); box-shadow: 0 14px 30px -8px rgba(37,20,190,.6); }
+  .auth-btn:active { transform: scale(.98); }
 
-  .auth-divider { display: flex; align-items: center; gap: 12px; margin: 20px 0; color: #9ca3af; font-size: .78rem; font-weight: 600; letter-spacing: .04em; }
-  .auth-divider::before, .auth-divider::after { content: ''; flex: 1; height: 1px; background: #e5e7eb; }
-
-  .auth-oauth-buttons { display: flex; flex-direction: column; gap: 10px; }
-  .auth-oauth-btn {
-    display: flex; align-items: center; justify-content: center; gap: 10px;
-    width: 100%; padding: 10px;
-    background: #fff; border: 1.5px solid #e5e7eb; border-radius: 8px;
-    font-size: .9rem; font-weight: 600; color: #374151; text-decoration: none;
-    transition: border-color .15s, background .15s;
-  }
-  .auth-oauth-btn:hover { border-color: #2514BE; background: #f9fafb; color: #111827; }
-  .auth-oauth-btn .fa-google { color: #ea4335; }
-  .auth-oauth-btn .fa-microsoft { color: #00a4ef; }
-
-  /* Switch link shown inline under a form — only used on mobile, since on
-     desktop the switch prompt lives in the overlay panel instead. */
-  .auth-switch-text { margin-top: 20px; text-align: center; font-size: .88rem; color: rgba(255,255,255,.85); }
-  .auth-form-panel .auth-switch-text { color: #6b7280; }
-  .auth-switch-link { color: #fff; font-weight: 600; text-decoration: none; }
-  .auth-form-panel .auth-switch-link { color: #2514BE; }
+  .auth-switch-text { margin-top: 18px; text-align: center; font-size: .85rem; color: var(--auth-muted); }
+  .auth-switch-link { color: var(--auth-accent); font-weight: 600; text-decoration: none; cursor: pointer; }
   .auth-switch-link:hover { text-decoration: underline; }
 
-  /* ── Overlay promo content ── */
-  .promo-heading { color: #fff; font-size: 1.25rem; font-weight: 700; margin-bottom: 12px; }
-  .promo-features { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; text-align: left; }
-  .promo-features li { color: rgba(255,255,255,.9); font-size: .87rem; }
-  .promo-features i { color: #99EFC4; }
-
-  .promo-illustration { position: relative; width: 220px; height: 220px; }
-  .promo-center-icon {
-    width: 90px; height: 90px; background: rgba(255,255,255,.15); border: 2px solid rgba(255,255,255,.3);
-    border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2.2rem; color: #fff;
-    position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%);
-    animation: authPulse 3s ease-in-out infinite;
-  }
-  @keyframes authPulse { 0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,.3)} 50%{box-shadow:0 0 0 14px rgba(255,255,255,0)} }
-
-  /* ── Page footer ── */
+  /* ── Partner logos ── */
   .auth-page-footer {
-    display: flex; align-items: center; justify-content: space-between; gap: 16px;
-    padding: 14px 40px; border-top: 1px solid #eee; background: #fff; flex-wrap: wrap;
+    width: 100%; max-width: 1360px; display: flex; align-items: center; justify-content: space-between;
+    gap: 16px; flex-wrap: wrap; margin-top: 16px; padding: 0 4px;
   }
   .auth-footer-logos { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
   .footer-logo { height: 26px; width: auto; object-fit: contain; opacity: .85; }
   .footer-logo-chip { display: inline-flex; align-items: center; justify-content: center; background: #2514BE; border-radius: 8px; padding: 6px 12px; height: 40px; }
   .footer-logo-chip img { height: 26px; width: auto; object-fit: contain; }
-  .auth-footer-copy { font-size: .75rem; color: #9ca3af; }
+  .auth-footer-copy { font-size: .75rem; color: #8a8899; }
 
-  /* ══════════════════════════════════════════════════════════════════
-     Mobile — no sliding, no stacking: the overlay/promo panel is hidden
-     entirely and only the active form is shown, full width. There is
-     nothing to reorder, so nothing can jump.
-     ══════════════════════════════════════════════════════════════════ */
-  @media (max-width: 900px) {
-    .auth-flash-wrap { padding: 12px 20px 0; }
-    .auth-container { min-height: 0; overflow: visible; }
-    .auth-overlay-container { display: none; }
-
+  /* ── Mobile: no absolute cross-fade, stack normally instead ── */
+  @media (max-width: 768px) {
+    .auth-page { padding: 0; align-items: stretch; justify-content: flex-start; }
+    .auth-topbar { margin: 0; padding: 12px 16px; background: #fff; border-bottom: 1px solid rgba(17,24,39,.08); }
+    .auth-topbar-brand { display: none; }
+    .auth-home-link { padding: .4rem .85rem; margin-left: auto; }
+    .auth-shell { border-radius: 0; min-height: 0; max-width: none; display: flex; flex-direction: column; }
+    .auth-forms { position: static; width: 100%; }
     .auth-form-panel {
-      position: static;
-      width: 100%; height: auto;
-      padding: 32px 20px 48px;
-      transform: none !important;
-      transition: none;
-      display: none;
-      opacity: 1 !important;
+      position: static; width: 100%; height: auto; display: none;
+      padding: 32px 24px; transition: opacity .4s ease;
     }
-    .auth-signin-panel { display: flex; }
-    .auth-signup-panel { display: none; pointer-events: auto; }
-    .auth-container.signup-active .auth-signin-panel { display: none; }
-    .auth-container.signup-active .auth-signup-panel { display: flex; }
-
-    .auth-page-footer { justify-content: center; text-align: center; }
+    .auth-login-panel { display: flex; }
+    .auth-shell.is-signup .auth-login-panel { display: none; }
+    .auth-shell.is-signup .auth-signup-panel { display: flex; }
+    .auth-image-panel {
+      /* `position: relative` (not static) keeps the inset:0 copy contained
+         to this strip instead of stretching over the form below. */
+      position: relative; width: 100%; height: 220px; left: 0 !important;
+      order: -1; transition: none;
+    }
+    .auth-image-content { transition: opacity .4s ease; }
+    .auth-page-footer { justify-content: center; text-align: center; padding: 16px; margin: 0; background: #fff; }
   }
 </style>
-
-<script>
-  function togglePwd(inputId, btn) {
-    const input = document.getElementById(inputId);
-    const icon = btn.querySelector('i');
-    if (input.type === 'password') {
-      input.type = 'text';
-      icon.classList.replace('fa-eye', 'fa-eye-slash');
-    } else {
-      input.type = 'password';
-      icon.classList.replace('fa-eye-slash', 'fa-eye');
-    }
-  }
-
-  function showSignup() {
-    document.getElementById('authContainer').classList.add('signup-active');
-    history.pushState(null, '', "{{ url_for('auth.signup') }}");
-  }
-  function showSignin() {
-    document.getElementById('authContainer').classList.remove('signup-active');
-    history.pushState(null, '', "{{ url_for('auth.login') }}");
-  }
-  window.addEventListener('popstate', function () {
-    const signup = window.location.pathname.replace(/\/$/, '').endsWith('/signup');
-    document.getElementById('authContainer').classList.toggle('signup-active', signup);
-  });
-</script>
 {% endblock %}
 
 {% block extra_scripts %}
 <script>
 const API = "/integrations/api/admin-units";
+const APP_NAME = {{ app_name|tojson }};
+
+function setAuthMode(mode) {
+  const shell = document.getElementById('authShell');
+  const isSignup = mode === 'signup';
+  shell.classList.toggle('is-signup', isSignup);
+  document.title = (isSignup ? 'Create Account' : 'Sign In') + ' — ' + APP_NAME;
+  try {
+    const url = isSignup ? '{{ url_for("auth.signup") }}' : '{{ url_for("auth.login") }}';
+    if (location.pathname !== url) history.pushState({ mode: mode }, '', url);
+  } catch (e) { /* history API unavailable - visual toggle still works */ }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('[data-target]').forEach((el) => {
+    el.addEventListener('click', (e) => {
+      e.preventDefault();
+      setAuthMode(el.getAttribute('data-target'));
+    });
+  });
+});
+
+window.addEventListener('popstate', (e) => {
+  const mode = (e.state && e.state.mode) || (location.pathname.replace(/\/$/, '').endsWith('/signup') ? 'signup' : 'login');
+  setAuthMode(mode);
+});
+
+function togglePwd(fieldId, iconId) {
+  const input = document.getElementById(fieldId);
+  const icon  = document.getElementById(iconId);
+  if (input.type === 'password') {
+    input.type = 'text';
+    icon.classList.replace('fa-eye', 'fa-eye-slash');
+  } else {
+    input.type = 'password';
+    icon.classList.replace('fa-eye-slash', 'fa-eye');
+  }
+}
 
 async function loadLevel1(countryId) {
   const sel = document.getElementById('countrySelect');

@@ -2,12 +2,14 @@
 {% block title %}New Ticket{% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
-  <h4 class="fw-bold mb-0"><i class="fas fa-plus-circle text-primary me-2"></i>Create New Ticket</h4>
+<div class="dash">
+{% from "_macros.html" import dash_header %}
+{% call dash_header('Create New Ticket', eyebrow='Tickets · New',
+     subtitle='Describe the issue once - your location and contact details come from your account.') %}
   <a href="{{ url_for('dashboard.main') }}" class="btn btn-outline-secondary btn-sm">
     <i class="fas fa-arrow-left me-1"></i>Dashboard
   </a>
-</div>
+{% endcall %}
 
 <form method="POST" action="{{ url_for('tickets.create') }}" enctype="multipart/form-data">
   <!-- Hidden: location fields auto-filled from user account -->
@@ -42,8 +44,8 @@
   {% endif %}
 
   <!-- Section: Issue Details -->
-  <div class="card shadow-sm border-0 rounded-3 mb-4">
-    <div class="card-header bg-warning text-dark rounded-top-3 py-2 px-4">
+  <div class="card mb-4">
+    <div class="card-header py-2 px-4">
       <i class="fas fa-bug me-2"></i>Issue Details
     </div>
     <div class="card-body p-4">
@@ -87,8 +89,8 @@
   </div>
 
   <!-- Section: Attachments & Notes -->
-  <div class="card shadow-sm border-0 rounded-3 mb-4">
-    <div class="card-header bg-secondary text-white rounded-top-3 py-2 px-4">
+  <div class="card mb-4">
+    <div class="card-header py-2 px-4">
       <i class="fas fa-paperclip me-2"></i>Attachments &amp; Notes
     </div>
     <div class="card-body p-4">
@@ -128,6 +130,7 @@
     <a href="{{ url_for('dashboard.main') }}" class="btn btn-outline-secondary">Cancel</a>
   </div>
 </form>
+</div>{# /dash #}
 
 {% block extra_scripts %}
 <script>

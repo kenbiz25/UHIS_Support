@@ -3,20 +3,14 @@
 
 {% block extra_styles %}
 /* ── Layout helpers ──────────────────────────────────────────────── */
-.kpi-card          { border:0; border-radius:.75rem; box-shadow:0 2px 12px rgba(0,0,0,.07); transition:transform .15s; }
-.kpi-card:hover    { transform:translateY(-2px); box-shadow:0 6px 20px rgba(0,0,0,.10); }
-.kpi-label         { font-size:.68rem; font-weight:700; text-transform:uppercase; letter-spacing:.07em; color:var(--bs-secondary); }
-.kpi-value         { font-size:1rem; font-weight:800; line-height:1.1; }
-.kpi-sub           { font-size:.75rem; color:var(--bs-secondary); margin-top:.15rem; }
-.kpi-icon          { width:46px; height:46px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:1.2rem; flex-shrink:0; }
 
 /* ── Score colours ───────────────────────────────────────────────── */
-.score-green  { color:#16a34a; }
-.score-yellow { color:#ca8a04; }
-.score-red    { color:#dc2626; }
-.bg-score-green  { background:rgba(22,163,74,.1); }
-.bg-score-yellow { background:rgba(202,138,4,.1); }
-.bg-score-red    { background:rgba(220,38,38,.1); }
+.score-green  { color:var(--tone-success); }
+.score-yellow { color:var(--tone-progress); }
+.score-red    { color:var(--tone-danger); }
+.bg-score-green  { background:color-mix(in srgb, var(--tone-success) 10%, transparent); }
+.bg-score-yellow { background:color-mix(in srgb, var(--tone-progress) 10%, transparent); }
+.bg-score-red    { background:color-mix(in srgb, var(--tone-danger) 10%, transparent); }
 
 /* ── Chart containers ────────────────────────────────────────────── */
 .chart-box       { position:relative; height:220px; }
@@ -25,49 +19,39 @@
 /* ── Distribution bars ───────────────────────────────────────────── */
 .dist-row        { display:flex; align-items:center; gap:.6rem; margin-bottom:.45rem; }
 .dist-label      { width:24px; text-align:right; font-weight:700; font-size:.85rem; flex-shrink:0; }
-.dist-track      { flex:1; height:20px; background:#f1f5f9; border-radius:4px; overflow:hidden; position:relative; }
+.dist-track      { flex:1; height:20px; background:var(--bs-secondary-bg); border-radius:4px; overflow:hidden; position:relative; }
 .dist-fill       { height:100%; border-radius:4px; transition:width .6s ease; }
-.dist-count      { font-size:.78rem; color:var(--bs-secondary); min-width:70px; }
+.dist-count      { font-size:.75rem; color:var(--bs-secondary); min-width:70px; }
 
 /* ── Agent table ─────────────────────────────────────────────────── */
-.score-bar-track { height:8px; background:#e2e8f0; border-radius:4px; overflow:hidden; }
+.score-bar-track { height:8px; background:var(--bs-secondary-bg); border-radius:4px; overflow:hidden; }
 .score-bar-fill  { height:100%; border-radius:4px; }
 
 /* ── Recent feedback cards ───────────────────────────────────────── */
-.feedback-card        { border:0; border-radius:.65rem; box-shadow:0 1px 6px rgba(0,0,0,.06); }
-.feedback-card:hover  { box-shadow:0 3px 12px rgba(0,0,0,.10); }
-.star-display         { font-size:1.1rem; letter-spacing:1px; }
-.feedback-text        { font-style:italic; color:#475569; font-size:.875rem; line-height:1.5; }
+.feedback-card        { border:0; border-radius:.65rem; box-shadow:none; border:1px solid var(--bs-border-color) !important; }
+.feedback-card:hover  { border-color:var(--house-200, var(--bs-border-color)) !important; }
+.star-display         { font-size:1.125rem; letter-spacing:1px; }
+.feedback-text        { font-style:italic; color:var(--bs-secondary-color); font-size:.85rem; line-height:1.5; }
 
 /* ── Section headers ─────────────────────────────────────────────── */
-.section-title { font-size:.72rem; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--bs-secondary); }
+.section-title { font-size:.7rem; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:var(--bs-secondary); }
 
 /* ── Tooltip trigger ─────────────────────────────────────────────── */
-.info-tip { cursor:help; color:var(--bs-secondary); font-size:.8rem; }
+.info-tip { cursor:help; color:var(--bs-secondary); font-size:.85rem; }
 
 /* ── Empty state ─────────────────────────────────────────────────── */
 .empty-state { text-align:center; padding:4rem 2rem; }
-.empty-icon  { font-size:4rem; color:#cbd5e1; margin-bottom:1rem; }
+.empty-icon  { font-size:4rem; color:var(--bs-border-color); margin-bottom:1rem; }
 {% endblock %}
 
 {% block content %}
-
-{# ────────────────────────────────────────────────────────────────────────── #}
-{#  PAGE HEADER                                                                #}
-{# ────────────────────────────────────────────────────────────────────────── #}
-<div class="d-flex justify-content-between align-items-start mb-4 flex-wrap gap-2">
-  <div>
-    <h4 class="fw-bold mb-1">
-      <i class="fas fa-star text-warning me-2"></i>Customer Satisfaction
-    </h4>
-    <p class="text-muted small mb-0">How happy are users with support?</p>
-  </div>
-  <div class="d-flex gap-2 align-items-center">
-    <span class="badge bg-light text-secondary border px-3 py-2 rounded-pill" style="font-size:.72rem;">
-      <i class="fas fa-calendar-alt me-1"></i>Last 30 days
-    </span>
-  </div>
-</div>
+<div class="dash">
+{% from "_macros.html" import dash_header, kpi_strip, section_head, period_filter, analytics_tabs %}
+{% call dash_header('Customer Satisfaction', eyebrow='Analytics',
+     subtitle='How reporters rate the support they received, for ratings submitted in ' ~ ('all time' if not days else 'the last ' ~ days ~ ' days') ~ '.') %}
+  {{ period_filter(days) }}
+{% endcall %}
+{{ analytics_tabs('csat') }}
 
 {% if total_ratings == 0 %}
 {# ────────────────────────────────────────────────────────────────────────── #}
@@ -125,85 +109,15 @@
   {% set icon_cls  = "text-secondary" %}
 {% endif %}
 
-<div class="row g-3 mb-4">
+{{ section_head('Overview', meta='Ratings submitted in ' ~ ('all time' if not days else 'the last ' ~ days ~ ' days') ~ '') }}
+{{ kpi_strip([
+  {'value': ('%.1f'|format(avg_score)) ~ ' / 5' if avg_score is not none else '–', 'label': 'Average score', 'hero': True, 'tone': 'gold',
+   'note': ('Excellent' if avg_score >= 4 else 'Room for improvement' if avg_score >= 3 else 'Needs attention') if avg_score is not none else 'No data yet'},
+  {'value': total_ratings, 'label': 'Ratings received', 'tone': 'brand', 'note': 'Responses collected'},
+  {'value': '%.1f'|format(response_rate) ~ '%', 'label': 'Response rate', 'tone': 'info', 'note': 'Share of rating requests answered'},
+  {'value': five_star_count, 'label': '5-star ratings', 'tone': 'success', 'note': five_pct ~ '% of all ratings'},
+]) }}
 
-  {# Card 1 — Average Score #}
-  <div class="col-6 col-xl-3">
-    <div class="card kpi-card h-100">
-      <div class="card-body p-4">
-        <div class="d-flex justify-content-between align-items-start mb-3">
-          <div class="kpi-label">Average Score</div>
-          <div class="kpi-icon {{ score_bg }}">
-            <i class="fas fa-star {{ icon_cls }}"></i>
-          </div>
-        </div>
-        <div class="kpi-value {{ score_cls }}">
-          {% if avg_score is not none %}{{ "%.1f"|format(avg_score) }}{% else %}—{% endif %}
-          <span style="font-size:1rem;">/ 5</span>
-        </div>
-        <div class="kpi-sub mt-1">
-          {% if avg_score is not none %}
-            {% if avg_score >= 4 %}Excellent performance{% elif avg_score >= 3 %}Room for improvement{% else %}Needs attention{% endif %}
-          {% else %}No data yet{% endif %}
-        </div>
-      </div>
-    </div>
-  </div>
-
-  {# Card 2 — Total Ratings #}
-  <div class="col-6 col-xl-3">
-    <div class="card kpi-card h-100">
-      <div class="card-body p-4">
-        <div class="d-flex justify-content-between align-items-start mb-3">
-          <div class="kpi-label">Total Ratings</div>
-          <div class="kpi-icon bg-primary bg-opacity-10">
-            <i class="fas fa-poll text-primary"></i>
-          </div>
-        </div>
-        <div class="kpi-value text-primary">{{ total_ratings }}</div>
-        <div class="kpi-sub mt-1">Customer responses collected</div>
-      </div>
-    </div>
-  </div>
-
-  {# Card 3 — Response Rate #}
-  <div class="col-6 col-xl-3">
-    <div class="card kpi-card h-100">
-      <div class="card-body p-4">
-        <div class="d-flex justify-content-between align-items-start mb-3">
-          <div class="kpi-label">
-            Response Rate
-            <i class="fas fa-info-circle info-tip ms-1"
-               data-bs-toggle="tooltip"
-               title="% of resolved tickets that received a CSAT rating"></i>
-          </div>
-          <div class="kpi-icon bg-info bg-opacity-10">
-            <i class="fas fa-percentage text-info"></i>
-          </div>
-        </div>
-        <div class="kpi-value text-info">{{ "%.1f"|format(response_rate) }}<span style="font-size:1rem;">%</span></div>
-        <div class="kpi-sub mt-1">Of resolved tickets rated</div>
-      </div>
-    </div>
-  </div>
-
-  {# Card 4 — 5-Star Ratings #}
-  <div class="col-6 col-xl-3">
-    <div class="card kpi-card h-100">
-      <div class="card-body p-4">
-        <div class="d-flex justify-content-between align-items-start mb-3">
-          <div class="kpi-label">5-Star Ratings</div>
-          <div class="kpi-icon bg-warning bg-opacity-10">
-            <i class="fas fa-trophy text-warning"></i>
-          </div>
-        </div>
-        <div class="kpi-value text-warning">{{ five_star_count }}</div>
-        <div class="kpi-sub mt-1">{{ five_pct }}% of all ratings</div>
-      </div>
-    </div>
-  </div>
-
-</div>{# /row KPI #}
 
 
 {# ────────────────────────────────────────────────────────────────────────── #}
@@ -219,11 +133,11 @@
 
         {# We iterate 5 → 1 so the best score appears at the top #}
         {% for score_val in [5, 4, 3, 2, 1] %}
-          {% if score_val == 5 %}{% set bar_color = "#16a34a" %}{% set fill_rgb = "22,163,74" %}
-          {% elif score_val == 4 %}{% set bar_color = "#65a30d" %}{% set fill_rgb = "101,163,13" %}
-          {% elif score_val == 3 %}{% set bar_color = "#ca8a04" %}{% set fill_rgb = "202,138,4" %}
-          {% elif score_val == 2 %}{% set bar_color = "#ea580c" %}{% set fill_rgb = "234,88,12" %}
-          {% else %}{% set bar_color = "#dc2626" %}{% set fill_rgb = "220,38,38" %}
+          {% if score_val == 5 %}{% set bar_color = "#4A40CF" %}{% set fill_rgb = "74,64,207" %}
+          {% elif score_val == 4 %}{% set bar_color = "#6165DE" %}{% set fill_rgb = "78,154,140" %}
+          {% elif score_val == 3 %}{% set bar_color = "#B5501F" %}{% set fill_rgb = "181,80,31" %}
+          {% elif score_val == 2 %}{% set bar_color = "#C2603A" %}{% set fill_rgb = "194,96,58" %}
+          {% else %}{% set bar_color = "#A8383A" %}{% set fill_rgb = "168,56,58" %}
           {% endif %}
 
           {% set cnt = score_counts[score_val] if score_val in score_counts else 0 %}
@@ -231,7 +145,7 @@
 
           <div class="dist-row">
             <div class="dist-label" style="color:{{ bar_color }}">{{ score_val }}</div>
-            <i class="fas fa-star" style="color:{{ bar_color }}; font-size:.8rem; flex-shrink:0;"></i>
+            <i class="fas fa-star" style="color:{{ bar_color }}; font-size:.85rem; flex-shrink:0;"></i>
             <div class="dist-track">
               <div class="dist-fill" style="width:{{ pct }}%; background:{{ bar_color }};"></div>
             </div>
@@ -250,7 +164,7 @@
   <div class="col-12 col-lg-7">
     <div class="card border-0 shadow-sm rounded-3 h-100">
       <div class="card-body p-4">
-        <div class="section-title mb-3">Rating Trend (Last 30 Days)</div>
+        <div class="section-title mb-3">Rating trend (last {{ trend_days }} days)</div>
         <div class="chart-box-trend">
           <canvas id="trendChart"></canvas>
         </div>
@@ -269,7 +183,7 @@
   <div class="card-body p-4">
     <div class="section-title mb-3">Agent Performance</div>
     <div class="table-responsive">
-      <table class="table table-hover align-middle mb-0" style="font-size:.875rem;">
+      <table class="table table-hover align-middle mb-0" style="font-size:.85rem;">
         <thead class="table-light">
           <tr>
             <th class="fw-semibold" style="width:30%">Agent</th>
@@ -285,15 +199,15 @@
             {% if agent.avg_score >= 4 %}
               {% set row_cls  = "table-success" %}
               {% set star_cls = "score-green" %}
-              {% set bar_col  = "#16a34a" %}
+              {% set bar_col  = "var(--tone-success)" %}
             {% elif agent.avg_score >= 3 %}
               {% set row_cls  = "table-warning" %}
               {% set star_cls = "score-yellow" %}
-              {% set bar_col  = "#ca8a04" %}
+              {% set bar_col  = "var(--tone-progress)" %}
             {% else %}
               {% set row_cls  = "table-danger" %}
               {% set star_cls = "score-red" %}
-              {% set bar_col  = "#dc2626" %}
+              {% set bar_col  = "var(--tone-danger)" %}
             {% endif %}
             {% set bar_pct = ((agent.avg_score / 5) * 100) | round(1) %}
 
@@ -308,8 +222,8 @@
                 </div>
               </td>
               <td class="text-center">
-                <span class="fw-bold {{ star_cls }}">{{ "%.2f"|format(agent.avg_score) }}</span>
-                <span class="text-warning ms-1" style="font-size:.9rem;">
+                <span class="fw-bold">{{ "%.2f"|format(agent.avg_score) }}</span>
+                <span class="text-warning ms-1" style="font-size:.85rem;">
                   {% for i in range(5) %}
                     {% if i < agent.avg_score | int %}★{% else %}☆{% endif %}
                   {% endfor %}
@@ -323,7 +237,7 @@
                   <div class="score-bar-track flex-grow-1">
                     <div class="score-bar-fill" style="width:{{ bar_pct }}%; background:{{ bar_col }};"></div>
                   </div>
-                  <span class="text-muted" style="font-size:.72rem; min-width:32px;">{{ bar_pct }}%</span>
+                  <span class="text-muted" style="font-size:.7rem; min-width:32px;">{{ bar_pct }}%</span>
                 </div>
               </td>
             </tr>
@@ -348,13 +262,13 @@
   {% for r in recent_ratings %}
     {% if r.rating >= 4 %}
       {% set card_border = "border-start border-success border-3" %}
-      {% set star_color  = "#16a34a" %}
+      {% set star_color  = "#4A40CF" %}
     {% elif r.rating >= 3 %}
       {% set card_border = "border-start border-warning border-3" %}
-      {% set star_color  = "#ca8a04" %}
+      {% set star_color  = "#B5501F" %}
     {% else %}
       {% set card_border = "border-start border-danger border-3" %}
-      {% set star_color  = "#dc2626" %}
+      {% set star_color  = "#A8383A" %}
     {% endif %}
 
     <div class="col-12 col-md-6 col-xl-4">
@@ -364,16 +278,16 @@
           {# Star display #}
           <div class="star-display mb-2" style="color:{{ star_color }}; letter-spacing:2px;">
             {% for i in range(5) %}
-              {% if i < r.rating %}★{% else %}<span style="color:#e2e8f0;">☆</span>{% endif %}
+              {% if i < r.rating %}★{% else %}<span style="color:var(--bs-border-color);">☆</span>{% endif %}
             {% endfor %}
-            <span class="ms-1 fw-bold" style="font-size:.9rem;">{{ r.rating }}/5</span>
+            <span class="ms-1 fw-bold" style="font-size:.85rem;">{{ r.rating }}/5</span>
           </div>
 
           {# Feedback text #}
           {% if r.feedback %}
             <p class="feedback-text mb-2">"{{ r.feedback }}"</p>
           {% else %}
-            <p class="text-muted fst-italic mb-2" style="font-size:.8rem;">No written feedback</p>
+            <p class="text-muted fst-italic mb-2" style="font-size:.85rem;">No written feedback</p>
           {% endif %}
 
           {# Meta row #}
@@ -399,6 +313,7 @@
 
 {% endif %}{# /if total_ratings > 0 #}
 
+</div>{# /dash #}
 {% endblock %}
 
 
@@ -408,6 +323,7 @@
 {% block extra_scripts %}
 {% if total_ratings > 0 %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/chart-theme.js') }}"></script>
 <script>
 (function () {
   "use strict";
@@ -432,7 +348,7 @@
             {{ score_counts[2] if 2 in score_counts else 0 }},
             {{ score_counts[1] if 1 in score_counts else 0 }}
           ],
-          backgroundColor: ["#16a34a","#65a30d","#ca8a04","#ea580c","#dc2626"],
+          backgroundColor: ["#4A40CF","#6165DE","#B5501F","#C2603A","#A8383A"],
           borderRadius: 4,
           borderSkipped: false
         }]
@@ -457,7 +373,7 @@
         scales: {
           x: {
             beginAtZero: true,
-            grid: { color: "rgba(0,0,0,.05)" },
+            grid: { color: Chart.defaults.borderColor },
             ticks: { precision: 0 }
           },
           y: {
@@ -484,10 +400,10 @@
         datasets: [{
           label: "Avg Score",
           data: trendData,
-          borderColor: "#16a34a",
-          backgroundColor: "rgba(22,163,74,.12)",
+          borderColor: "#4A40CF",
+          backgroundColor: "rgba(74,64,207,.12)",
           borderWidth: 2.5,
-          pointBackgroundColor: "#16a34a",
+          pointBackgroundColor: "#4A40CF",
           pointRadius: 4,
           pointHoverRadius: 6,
           fill: true,
@@ -510,7 +426,7 @@
         },
         scales: {
           x: {
-            grid: { color: "rgba(0,0,0,.04)" },
+            grid: { color: Chart.defaults.borderColor },
             ticks: {
               maxTicksLimit: 8,
               maxRotation: 30,
@@ -520,7 +436,7 @@
           y: {
             min: 1,
             max: 5,
-            grid: { color: "rgba(0,0,0,.04)" },
+            grid: { color: Chart.defaults.borderColor },
             ticks: {
               stepSize: 1,
               callback: function(v) { return v + "★"; }

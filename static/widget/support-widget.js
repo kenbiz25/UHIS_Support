@@ -156,12 +156,15 @@
     '.w-btn-icon:hover{opacity:1;background:rgba(255,255,255,.15);}',
 
     // Language switch
-    '.w-lang-switch{display:flex;gap:4px;align-items:center;}',
+    '.w-lang-switch{display:flex;gap:2px;align-items:center;padding:2px;border-radius:999px;',
+    '  border:1px solid rgba(255,255,255,.45);background:rgba(0,0,0,.12);}',
     '.w-lang-btn{',
-    '  background:none;border:none;cursor:pointer;color:rgba(255,255,255,.75);',
-    '  font-size:11px;font-weight:600;padding:2px 5px;border-radius:4px;font-family:inherit;',
+    '  background:none;border:none;cursor:pointer;color:rgba(255,255,255,.85);',
+    '  font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;font-family:inherit;',
+    '  transition:background .15s,color .15s;',
     '}',
-    '.w-lang-btn.active{color:#fff;background:rgba(255,255,255,.18);}',
+    '.w-lang-btn:hover{color:#fff;background:rgba(255,255,255,.15);}',
+    '.w-lang-btn.active{color:var(--primary);background:#fff;}',
     '.w-header-actions{display:flex;align-items:center;gap:8px;}',
 
     // Body
@@ -472,8 +475,8 @@
           h('button', { className: 'w-btn-icon', 'aria-label': t('aria_close_panel') }),
         ]),
       ]);
-      header.querySelector('button').innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
-      header.querySelector('button').addEventListener('click', closePanel);
+      header.querySelector('.w-btn-icon').innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+      header.querySelector('.w-btn-icon').addEventListener('click', closePanel);
       panel.appendChild(header);
 
       // Body
@@ -606,8 +609,8 @@
           h('button', { className: 'w-btn-icon', 'aria-label': t('aria_close') }),
         ]),
       ]);
-      header.querySelector('button').innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
-      header.querySelector('button').addEventListener('click', closePanel);
+      header.querySelector('.w-btn-icon').innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+      header.querySelector('.w-btn-icon').addEventListener('click', closePanel);
       panel.appendChild(header);
 
       var body = h('div', { className: 'w-body' });
@@ -725,8 +728,8 @@
           h('button', { className: 'w-btn-icon', 'aria-label': t('aria_close') }),
         ]),
       ]);
-      header.querySelector('button').innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
-      header.querySelector('button').addEventListener('click', closePanel);
+      header.querySelector('.w-btn-icon').innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+      header.querySelector('.w-btn-icon').addEventListener('click', closePanel);
       panel.appendChild(header);
 
       var body = h('div', { className: 'w-body' });

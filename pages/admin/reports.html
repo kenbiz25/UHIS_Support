@@ -6,59 +6,31 @@
 {% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
-  <h4 class="fw-bold mb-0"><i class="fas fa-chart-bar text-primary me-2"></i>Reports &amp; Analytics</h4>
+<div class="dash">
+{% from "_macros.html" import dash_header, kpi_strip, section_head, period_filter, analytics_tabs, jump_nav %}
+{% call dash_header('Reports', eyebrow='Analytics',
+     subtitle='Ticket outcomes and service quality for tickets reported in ' ~ ('all time' if not days else 'the last ' ~ days ~ ' days') ~ '.') %}
+  {{ period_filter(days) }}
   <a href="{{ url_for('tickets.export_csv') }}" class="btn btn-outline-success btn-sm fw-semibold">
-    <i class="fas fa-file-csv me-1"></i>Export All CSV
+    <i class="fas fa-file-csv me-1"></i>Export CSV
   </a>
-</div>
+{% endcall %}
+{{ analytics_tabs('reports') }}
+{{ jump_nav([('rp-outcomes','Outcomes'), ('rp-escalation','Escalation'), ('rp-breakdown','Breakdown'), ('rp-issues','Issue types')]) }}
 
-<!-- Summary Cards -->
-<div class="row g-3 mb-4">
-  <div class="col-6 col-md-2">
-    <div class="card shadow-sm border-0 rounded-3 text-center p-3">
-      <div class="fs-3 fw-bold text-primary">{{ total }}</div>
-      <div class="text-muted small">Total Tickets</div>
-    </div>
-  </div>
-  <div class="col-6 col-md-2">
-    <div class="card shadow-sm border-0 rounded-3 text-center p-3">
-      <div class="fs-3 fw-bold text-success">{{ resolved }}</div>
-      <div class="text-muted small">Resolved</div>
-    </div>
-  </div>
-  <div class="col-6 col-md-2">
-    <div class="card shadow-sm border-0 rounded-3 text-center p-3">
-      <div class="fs-3 fw-bold text-info">{{ resolution_rate }}%</div>
-      <div class="text-muted small">Resolution Rate</div>
-    </div>
-  </div>
-  <div class="col-6 col-md-2">
-    <div class="card shadow-sm border-0 rounded-3 text-center p-3">
-      <div class="fs-3 fw-bold text-warning">
-        {% if csat_avg %}{{ csat_avg }}<span style="font-size:.9rem;">★</span>{% else %}—{% endif %}
-      </div>
-      <div class="text-muted small">CSAT Score <span class="d-block" style="font-size:.7rem;">({{ csat_count }} ratings)</span></div>
-    </div>
-  </div>
-  <div class="col-6 col-md-2">
-    <div class="card shadow-sm border-0 rounded-3 text-center p-3">
-      <div class="fs-3 fw-bold {{ 'text-success' if sla_rate and sla_rate >= 80 else 'text-danger' if sla_rate else 'text-muted' }}">
-        {% if sla_rate %}{{ sla_rate }}%{% else %}—{% endif %}
-      </div>
-      <div class="text-muted small">SLA Compliance</div>
-    </div>
-  </div>
-  <div class="col-6 col-md-2">
-    <div class="card shadow-sm border-0 rounded-3 text-center p-3">
-      <div class="fs-3 fw-bold text-secondary">
-        {% if avg_resp_hours %}{{ avg_resp_hours }}h{% else %}—{% endif %}
-      </div>
-      <div class="text-muted small">Avg First Response</div>
-    </div>
-  </div>
-</div>
+{{ section_head('Outcomes', meta='Tickets reported in ' ~ ('all time' if not days else 'the last ' ~ days ~ ' days'), id='rp-outcomes') }}
+{{ kpi_strip([
+  {'value': total,                  'label': 'Tickets',            'tone': 'gold', 'hero': True},
+  {'value': resolved,               'label': 'Resolved',         'tone': 'success'},
+  {'value': resolution_rate ~ '%',  'label': 'Resolution rate',  'tone': 'brand'},
+  {'value': (csat_avg ~ '★') if csat_avg else '–', 'label': 'CSAT score', 'tone': 'gold',
+   'note': csat_count ~ ' rating' ~ ('' if csat_count == 1 else 's')},
+  {'value': (sla_rate ~ '%') if sla_rate else '–', 'label': 'SLA compliance',
+   'tone': 'success' if sla_rate and sla_rate >= 80 else 'danger' if sla_rate else 'neutral'},
+  {'value': (avg_resp_hours ~ 'h') if avg_resp_hours else '–', 'label': 'Avg first response', 'tone': 'info'},
+]) }}
 
+{{ section_head('Escalation', meta='Where tickets get resolved', id='rp-escalation') }}
 <!-- Escalation Resolution Pyramid -->
 <div class="card shadow-sm border-0 rounded-3 mb-4">
   <div class="card-header bg-transparent border-bottom py-3 px-4">
@@ -96,7 +68,7 @@
                           transition:width .6s ease;
                           box-shadow:0 2px 8px {{ level.color }}44;
                           position:relative;">
-                <div class="text-white fw-bold" style="font-size:.9rem;text-shadow:0 1px 2px rgba(0,0,0,.3)">
+                <div class="text-white fw-bold" style="font-size:.85rem;text-shadow:0 1px 2px rgba(0,0,0,.3)">
                   {{ level.total }}
                 </div>
                 {% if level.resolved > 0 %}
@@ -141,7 +113,7 @@
             <tr>
               <td>
                 <span class="badge bg-{{ level.bg }} bg-opacity-{{ '100' if loop.index == 4 else '75' }}"
-                      style="font-size:.7rem;{% if level.bg == 'warning' %}color:#1f2937{% endif %}">
+                      style="font-size:.7rem;{% if level.bg == 'warning' %}color:#FFFFFF{% endif %}">
                   {{ level.level.split('—')[0].strip() }}
                 </span>
               </td>
@@ -188,11 +160,12 @@
   </div>
 </div>
 
+{{ section_head('Breakdown', meta='Status, priority, place and platform', id='rp-breakdown') }}
 <!-- Charts row 1 -->
 <div class="row g-4 mb-4">
   <div class="col-md-6">
     <div class="card shadow-sm border-0 rounded-3">
-      <div class="card-header bg-light py-2 px-4 fw-semibold">Tickets by Status</div>
+      <div class="card-header py-2 px-4">Tickets by Status</div>
       <div class="card-body p-4">
         <div class="chart-container">
           <canvas id="statusChart"></canvas>
@@ -202,7 +175,7 @@
   </div>
   <div class="col-md-6">
     <div class="card shadow-sm border-0 rounded-3">
-      <div class="card-header bg-light py-2 px-4 fw-semibold">Tickets by Priority</div>
+      <div class="card-header py-2 px-4">Tickets by Priority</div>
       <div class="card-body p-4">
         <div class="chart-container">
           <canvas id="priorityChart"></canvas>
@@ -250,9 +223,10 @@
   </div>
 </div>
 
+{{ section_head('Issue types', meta='Most reported first', id='rp-issues') }}
 <!-- Issue type table -->
 <div class="card shadow-sm border-0 rounded-3">
-  <div class="card-header bg-light py-2 px-4 fw-semibold">Tickets by Issue Type</div>
+  <div class="card-header py-2 px-4">Tickets by Issue Type</div>
   <div class="table-responsive">
     <table class="table table-hover mb-0">
       <thead class="table-light">
@@ -284,10 +258,12 @@
     </table>
   </div>
 </div>
+</div>{# /dash #}
 {% endblock %}
 
 {% block extra_scripts %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/chart-theme.js') }}"></script>
 <script>
 const STATUS_COLORS = {
   'Open': '#dc3545', 'In Progress': '#ffc107', 'Pending': '#0dcaf0',

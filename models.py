@@ -766,7 +766,7 @@ class BrandingSettings(db.Model):
     logo_url = db.Column(db.String(300))
     favicon_url = db.Column(db.String(300))
     primary_color = db.Column(db.String(20), default="#2514BE")
-    nav_bg = db.Column(db.String(20), default="#1e2a38")
+    nav_bg = db.Column(db.String(20), default="#16133A")
     support_email = db.Column(db.String(120))
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 

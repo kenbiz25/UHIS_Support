@@ -1,94 +1,102 @@
 /* ════════════════════════════════════════════════════════════════════════════
-   Medtronic LABS brand system — design tokens + Bootstrap remap.
+   Bangladesh UHIS brand system (Medtronic LABS palette) - design tokens + Bootstrap remap.
    Bootstrap utility classes (.text-*, .bg-*, .border-*, .alert-*, links, focus
    ring, radius, font) read their root CSS variables at runtime, so overriding
-   --bs-* here retints them automatically. .btn-* variants are the exception —
+   --bs-* here retints them automatically. .btn-* variants are the exception -
    Bootstrap's compiled CSS bakes their hover/active shades as literal hex on
    the component class itself rather than referencing the root variables, so
    those are re-declared explicitly further below.
    ════════════════════════════════════════════════════════════════════════════ */
 :root {
-  /* ── Ink / neutrals ── */
-  --ml-ink-900:#010101; --ml-ink-800:#2A2826; --ml-ink-600:#555555; --ml-ink-500:#70706E; --ml-ink-400:#909090;
-  --ml-white:#FFFFFF; --ml-offwhite:#FCFBF9; --ml-grey:#DEDDD8; --ml-black:#000000;
+  /* ── Ink / neutrals - Field Palette: green-biased so text/canvas read as
+     chosen, not a default grey, while staying brighter than the marketing
+     site's dark editorial theme ── */
+  --hj-ink-900:#010101; --hj-ink-800:#262524; --hj-ink-600:#555555; --hj-ink-500:#70706E; --hj-ink-400:#909090;
+  --hj-white:#FFFFFF; --hj-offwhite:#F7F6F3; --hj-grey:#DEDDD8; --hj-black:#000000;
+  --hj-sage:#8A8681;
 
-  /* ── Brand blues ── */
-  --ml-brand:#2514BE; --ml-blue:#2514BE; --ml-blue-30:#BCB5F7;
-  --ml-brand-hover:#2011A5; --ml-brand-active:#180D7C;
-  --ml-periwinkle:#6165DE; --ml-mark-periwinkle:#655AD0;
-  --ml-accent:#54CC90; --ml-deep-green:#00A372;
+  /* ── Brand - Medtronic LABS navy (primary, dominant) / burnt orange (secondary accent) ── */
+  --hj-brand:#2514BE; --hj-brand-hover:#1F10A3; --hj-brand-active:#1A0E8C; --hj-brand-deep:#120A63;
+  --hj-orange:#C35721; --hj-orange-hover:#A84A1C; --hj-orange-active:#8A3C17;
+  --hj-blue:#C35721; --hj-blue-60:#A84A1C; --hj-blue-30:#FFBB98;
+  --hj-periwinkle:#6165DE; --hj-mark-periwinkle:#655AD0;
+  --hj-accent:#2514BE;
 
   /* ── Palette accents ── */
-  --ml-pink:#E98B8B; --ml-merlot:#994242; --ml-maroon:#751A1A;
-  --ml-terracotta:#EB956A; --ml-burnt-orange:#C35721;
-  --ml-mark-peach:#F1B495; --ml-peach:#FFBB98;
-  --ml-mark-seafoam:#88DBB1; --ml-seafoam:#54CC90; --ml-peppermint:#99EFC4;
+  --hj-pink:#E98B8B; --hj-merlot:#994242; --hj-maroon:#751A1A;
+  --hj-terracotta:#EB956A; --hj-burnt-orange:#C35721;
+  --hj-mark-peach:#F1B495; --hj-peach:#FFBD9B;
+  --hj-mark-seafoam:#88DBB1; --hj-seafoam:#54CC90; --hj-peppermint:#98EFC4;
 
   /* ── Surfaces / borders ── */
-  --surface-page:#FCFBF9; --surface-card:#FFFFFF; --surface-sunken:#FCFBF9;
-  --surface-brand:#2514BE; --surface-brand-soft:#EFEDFF; --surface-muted:#DEDDD8;
-  --border-default:#CFCEC8; --border-subtle:#DEDDD8; --border-strong:#2A2826; --border-brand:#2514BE;
+  --surface-page:#F7F6F3; --surface-card:#FFFFFF; --surface-sunken:#F7F6F3;
+  --surface-brand:#2514BE; --surface-brand-soft:#ECEBFA; --surface-muted:#DEDDD8;
+  --border-default:#E4E2EC; --border-subtle:#EEEDF3; --border-strong:#262524; --border-brand:#2514BE;
 
   /* ── Status ── */
-  --status-success:#2E9E6B; --status-success-soft:#99EFC4;
-  --status-warning:#C35721; --status-warning-soft:#FFBB98;
+  --status-success:#2E9E6B; --status-success-soft:#DEF2E4;
+  --status-warning:#C35721; --status-warning-soft:#FFBD9B;
   --status-danger:#994242;  --status-danger-soft:#E98B8B;
   --status-info:#6165DE;    --status-info-soft:#BCB5F7;
   --focus-ring:#6165DE;
 
   /* ── Bootstrap remap: theme colors ── */
-  --bs-primary:var(--ml-brand);        --bs-primary-rgb:37,20,190;
-  --bs-secondary:var(--ml-ink-600);    --bs-secondary-rgb:89,89,89;
+  --bs-primary:var(--hj-brand);        --bs-primary-rgb:37,20,190;
+  --bs-secondary:var(--hj-ink-600);    --bs-secondary-rgb:85,85,85;
   --bs-success:var(--status-success);  --bs-success-rgb:46,158,107;
   --bs-info:var(--status-info);        --bs-info-rgb:97,101,222;
   --bs-warning:var(--status-warning);  --bs-warning-rgb:195,87,33;
   --bs-danger:var(--status-danger);    --bs-danger-rgb:153,66,66;
-  --bs-light:var(--ml-offwhite);       --bs-light-rgb:252,251,249;
-  --bs-dark:var(--ml-ink-800);         --bs-dark-rgb:42,40,38;
+  --bs-light:var(--hj-offwhite);       --bs-light-rgb:247,246,243;
+  --bs-dark:var(--hj-ink-800);         --bs-dark-rgb:38,37,36;
 
   /* ── Bootstrap remap: emphasis / subtle variants (used by .alert-*, .bg-*-subtle) ── */
-  --bs-primary-text-emphasis:var(--ml-brand-active);   --bs-primary-bg-subtle:var(--surface-brand-soft);  --bs-primary-border-subtle:var(--ml-blue-30);
-  --bs-success-text-emphasis:#175a3d;                  --bs-success-bg-subtle:var(--status-success-soft); --bs-success-border-subtle:var(--ml-mark-seafoam);
-  --bs-info-text-emphasis:var(--ml-brand-active);      --bs-info-bg-subtle:var(--status-info-soft);       --bs-info-border-subtle:var(--ml-periwinkle);
-  --bs-warning-text-emphasis:#7a3715;                  --bs-warning-bg-subtle:var(--status-warning-soft); --bs-warning-border-subtle:var(--ml-terracotta);
-  --bs-danger-text-emphasis:var(--ml-maroon);          --bs-danger-bg-subtle:var(--status-danger-soft);   --bs-danger-border-subtle:var(--ml-pink);
+  --bs-primary-text-emphasis:var(--hj-brand-active);   --bs-primary-bg-subtle:var(--surface-brand-soft);  --bs-primary-border-subtle:var(--hj-blue-30);
+  --bs-success-text-emphasis:#175a3d;                  --bs-success-bg-subtle:var(--status-success-soft); --bs-success-border-subtle:var(--hj-mark-seafoam);
+  --bs-info-text-emphasis:var(--hj-brand-active);      --bs-info-bg-subtle:var(--status-info-soft);       --bs-info-border-subtle:var(--hj-periwinkle);
+  --bs-warning-text-emphasis:#7a3715;                  --bs-warning-bg-subtle:var(--status-warning-soft); --bs-warning-border-subtle:var(--hj-terracotta);
+  --bs-danger-text-emphasis:var(--hj-maroon);          --bs-danger-bg-subtle:var(--status-danger-soft);   --bs-danger-border-subtle:var(--hj-pink);
 
   /* ── Bootstrap remap: body / borders / links / focus / radius / shadow / font ── */
-  --bs-body-color:var(--ml-ink-800);   --bs-body-color-rgb:42,40,38;
-  --bs-body-bg:var(--surface-page);    --bs-body-bg-rgb:252,251,249;
-  --bs-secondary-color:var(--ml-ink-600);
+  --bs-body-color:var(--hj-ink-800);   --bs-body-color-rgb:38,37,36;
+  --bs-body-bg:var(--surface-page);    --bs-body-bg-rgb:247,246,243;
+  --bs-secondary-color:var(--hj-ink-600);
   --bs-secondary-bg:var(--surface-muted);
   --bs-border-color:var(--border-default);
-  --bs-border-color-translucent:rgba(42,40,38,.15);
+  --bs-border-color-translucent:rgba(38,37,36,.15);
 
-  --bs-link-color:var(--ml-brand);            --bs-link-color-rgb:37,20,190;
-  --bs-link-hover-color:var(--ml-brand-hover); --bs-link-hover-color-rgb:26,17,166;
+  --bs-link-color:var(--hj-brand);            --bs-link-color-rgb:37,20,190;
+  --bs-link-hover-color:var(--hj-brand-hover); --bs-link-hover-color-rgb:31,16,163;
 
-  --bs-focus-ring-color:rgba(97,101,222,.35);
+  --bs-focus-ring-color:rgba(37,20,190,.35);
 
-  /* Radius scale — soft, generous curves; pills for buttons (applied on .btn below) */
+  /* Radius scale - soft, generous curves; pills for buttons (applied on .btn below) */
   --bs-border-radius:.625rem;
   --bs-border-radius-sm:.375rem;
   --bs-border-radius-lg:1rem;
   --bs-border-radius-xl:1.5rem;
 
-  /* Elevation — soft shadows tinted toward brand indigo */
+  /* Elevation - soft shadows tinted toward brand green */
   --bs-box-shadow:0 .5rem 1.5rem rgba(37,20,190,.10);
   --bs-box-shadow-sm:0 .25rem .5rem rgba(37,20,190,.08);
   --bs-box-shadow-lg:0 1rem 3rem rgba(37,20,190,.14);
 
-  --bs-font-sans-serif:'Inter', system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --bs-font-sans-serif:'Poppins', system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
 body { font-family: var(--bs-font-sans-serif); }
+h1, h2, h3, h4, h5, h6,
+.navbar-brand, .logo-text, .auth-title, .promo-heading {
+  font-family: var(--bs-font-sans-serif);
+}
 
-/* ── Buttons — component classes bake their own hex, see note above ── */
+/* ── Buttons - component classes bake their own hex, see note above ── */
 .btn { border-radius: 50rem; }
 .btn-primary {
-  --bs-btn-color:#fff; --bs-btn-bg:var(--ml-brand); --bs-btn-border-color:var(--ml-brand);
-  --bs-btn-hover-color:#fff; --bs-btn-hover-bg:var(--ml-brand-hover); --bs-btn-hover-border-color:var(--ml-brand-hover);
-  --bs-btn-active-color:#fff; --bs-btn-active-bg:var(--ml-brand-active); --bs-btn-active-border-color:var(--ml-brand-active);
-  --bs-btn-disabled-bg:var(--ml-brand); --bs-btn-disabled-border-color:var(--ml-brand);
+  --bs-btn-color:#fff; --bs-btn-bg:var(--hj-brand); --bs-btn-border-color:var(--hj-brand);
+  --bs-btn-hover-color:#fff; --bs-btn-hover-bg:var(--hj-brand-hover); --bs-btn-hover-border-color:var(--hj-brand-hover);
+  --bs-btn-active-color:#fff; --bs-btn-active-bg:var(--hj-brand-active); --bs-btn-active-border-color:var(--hj-brand-active);
+  --bs-btn-disabled-bg:var(--hj-brand); --bs-btn-disabled-border-color:var(--hj-brand);
   --bs-btn-focus-shadow-rgb:97,101,222;
 }
 .btn-success {
@@ -100,7 +108,7 @@ body { font-family: var(--bs-font-sans-serif); }
 .btn-danger {
   --bs-btn-color:#fff; --bs-btn-bg:var(--status-danger); --bs-btn-border-color:var(--status-danger);
   --bs-btn-hover-color:#fff; --bs-btn-hover-bg:#7d3636; --bs-btn-hover-border-color:#7d3636;
-  --bs-btn-active-color:#fff; --bs-btn-active-bg:var(--ml-maroon); --bs-btn-active-border-color:var(--ml-maroon);
+  --bs-btn-active-color:#fff; --bs-btn-active-bg:var(--hj-maroon); --bs-btn-active-border-color:var(--hj-maroon);
   --bs-btn-disabled-bg:var(--status-danger); --bs-btn-disabled-border-color:var(--status-danger);
 }
 .btn-warning {
@@ -111,44 +119,44 @@ body { font-family: var(--bs-font-sans-serif); }
 }
 .btn-info {
   --bs-btn-color:#fff; --bs-btn-bg:var(--status-info); --bs-btn-border-color:var(--status-info);
-  --bs-btn-hover-color:#fff; --bs-btn-hover-bg:var(--ml-mark-periwinkle); --bs-btn-hover-border-color:var(--ml-mark-periwinkle);
+  --bs-btn-hover-color:#fff; --bs-btn-hover-bg:var(--hj-mark-periwinkle); --bs-btn-hover-border-color:var(--hj-mark-periwinkle);
   --bs-btn-active-color:#fff; --bs-btn-active-bg:#4d51c4; --bs-btn-active-border-color:#4d51c4;
   --bs-btn-disabled-bg:var(--status-info); --bs-btn-disabled-border-color:var(--status-info);
 }
 .btn-secondary {
-  --bs-btn-color:#fff; --bs-btn-bg:var(--ml-ink-600); --bs-btn-border-color:var(--ml-ink-600);
-  --bs-btn-hover-color:#fff; --bs-btn-hover-bg:var(--ml-ink-800); --bs-btn-hover-border-color:var(--ml-ink-800);
-  --bs-btn-active-color:#fff; --bs-btn-active-bg:var(--ml-ink-900); --bs-btn-active-border-color:var(--ml-ink-900);
-  --bs-btn-disabled-bg:var(--ml-ink-600); --bs-btn-disabled-border-color:var(--ml-ink-600);
+  --bs-btn-color:#fff; --bs-btn-bg:var(--hj-ink-600); --bs-btn-border-color:var(--hj-ink-600);
+  --bs-btn-hover-color:#fff; --bs-btn-hover-bg:var(--hj-ink-800); --bs-btn-hover-border-color:var(--hj-ink-800);
+  --bs-btn-active-color:#fff; --bs-btn-active-bg:var(--hj-ink-900); --bs-btn-active-border-color:var(--hj-ink-900);
+  --bs-btn-disabled-bg:var(--hj-ink-600); --bs-btn-disabled-border-color:var(--hj-ink-600);
 }
 .btn-outline-primary {
-  --bs-btn-color:var(--ml-brand); --bs-btn-border-color:var(--ml-brand);
-  --bs-btn-hover-color:#fff; --bs-btn-hover-bg:var(--ml-brand); --bs-btn-hover-border-color:var(--ml-brand);
-  --bs-btn-active-color:#fff; --bs-btn-active-bg:var(--ml-brand); --bs-btn-active-border-color:var(--ml-brand);
-  --bs-btn-disabled-color:var(--ml-brand); --bs-btn-disabled-border-color:var(--ml-brand);
+  --bs-btn-color:var(--hj-brand); --bs-btn-border-color:var(--hj-brand);
+  --bs-btn-hover-color:#fff; --bs-btn-hover-bg:var(--hj-brand); --bs-btn-hover-border-color:var(--hj-brand);
+  --bs-btn-active-color:#fff; --bs-btn-active-bg:var(--hj-brand); --bs-btn-active-border-color:var(--hj-brand);
+  --bs-btn-disabled-color:var(--hj-brand); --bs-btn-disabled-border-color:var(--hj-brand);
 }
 .btn-outline-secondary {
-  --bs-btn-color:var(--ml-ink-600); --bs-btn-border-color:var(--border-strong);
-  --bs-btn-hover-color:#fff; --bs-btn-hover-bg:var(--ml-ink-600); --bs-btn-hover-border-color:var(--ml-ink-600);
-  --bs-btn-active-color:#fff; --bs-btn-active-bg:var(--ml-ink-600); --bs-btn-active-border-color:var(--ml-ink-600);
+  --bs-btn-color:var(--hj-ink-600); --bs-btn-border-color:var(--border-strong);
+  --bs-btn-hover-color:#fff; --bs-btn-hover-bg:var(--hj-ink-600); --bs-btn-hover-border-color:var(--hj-ink-600);
+  --bs-btn-active-color:#fff; --bs-btn-active-bg:var(--hj-ink-600); --bs-btn-active-border-color:var(--hj-ink-600);
 }
 
 /* ── Skip nav ──────────────────────────────────────────────────────────────── */
-.skip-nav { position:absolute; top:-40px; left:0; background:var(--ml-brand); color:#fff; padding:8px 16px; z-index:9999; transition:top .2s; }
+.skip-nav { position:absolute; top:-40px; left:0; background:var(--hj-brand); color:#fff; padding:8px 16px; z-index:9999; transition:top .2s; }
 .skip-nav:focus { top:0; }
 
-/* ── Main content — clears fixed navbar ──────────────────────────────────────── */
+/* ── Main content - clears fixed navbar ──────────────────────────────────────── */
 #mainWrapper {
   margin-top: 56px;
   min-height: calc(100vh - 56px);
   overflow-x: hidden;
 }
 
-/* ── Navbar — never let its content wrap to a 2nd line. The nav is fixed-height
+/* ── Navbar - never let its content wrap to a 2nd line. The nav is fixed-height
    (56px); when brand + nav dropdowns + right-side icons don't fit one row,
    Bootstrap's default flex-wrap:wrap on .container-fluid pushes the overflow
    to a second line that spills out past the 56px box and lands on top of the
-   page content underneath — invisible-looking but still intercepting clicks.
+   page content underneath - invisible-looking but still intercepting clicks.
    The real fix is the d-xxl-flex breakpoint change in base.html (keeps the
    crowded full nav row off anything narrower than 1400px); this is just a
    backstop so it can never silently wrap even if that assumption is wrong. */
@@ -156,7 +164,7 @@ body { font-family: var(--bs-font-sans-serif); }
   flex-wrap: nowrap;
 }
 
-/* ── Topbar — always has a dark navy background (--nav-bg), regardless of the
+/* ── Topbar - always has a dark navy background (--nav-bg), regardless of the
    site's light/dark theme toggle. Force readable colors explicitly instead of
    relying on Bootstrap's theme-relative text-light/btn-outline-light utilities,
    which can lose contrast against it once data-bs-theme flips to dark. ─────── */
@@ -175,35 +183,35 @@ body { font-family: var(--bs-font-sans-serif); }
   border-color: rgba(255, 255, 255, .5) !important;
 }
 /* Contextual icon/badge colors (text-info, bg-info.text-dark, etc.) keep their
-   own semantic colors — only the plain neutral nav text needed forcing above. */
+   own semantic colors - only the plain neutral nav text needed forcing above. */
 
 /* This <nav> never uses Bootstrap's .navbar-expand-* class, so .navbar-nav keeps
    Bootstrap's default flex-direction:column (meant for the collapsed/mobile
-   state) at every width — the d-xxl-flex utility on the <ul> only ever set
+   state) at every width - the d-xxl-flex utility on the <ul> only ever set
    display:flex, never flex-direction, so the whole desktop nav-links list was
    rendering as a vertical column stacked below Dashboard, spilling down over
    the page content underneath. Force the row layout the desktop nav needs. */
 .navbar .navbar-nav {
   flex-direction: row;
 }
-
-/* Bootstrap deliberately makes dropdown-menus inside .navbar-nav position:static
-   (`.navbar-nav .dropdown-menu{position:static}` in bootstrap.min.css) and skips
-   Popper positioning entirely for any dropdown toggle inside a .navbar (its
-   `_inNavbar` check) - both are meant for a navbar that's free to grow taller to
-   fit an open dropdown. Ours is fixed at 56px (see #mainWrapper above), so a
-   static-positioned dropdown's content overflowed straight past that height onto
-   the page below, where its light navbar-styled text became unreadable against
-   the white background - it wasn't "disappearing", it was rendering outside the
-   navbar's own dark background. Force the normal floating-overlay behavior;
-   data-bs-popper is already present on the menu (Bootstrap sets it regardless of
-   Popper being active) so its top/left/margin rules apply once position is fixed. */
-.navbar-nav .dropdown-menu[data-bs-popper] {
+/* Same root cause, for dropdowns: without .navbar-expand-*, Bootstrap keeps
+   `.navbar-nav .dropdown-menu { position: static }` (collapsed-menu layout),
+   and data-bs-display="static" stops Popper from overriding it. An open menu
+   then sat *in the flow*, growing the <li>/<ul> to the menu's height; the
+   fixed-height bar re-centred everything vertically, pushing the brand and
+   every other nav item down out of the dark bar (white text on the light
+   page - "the rest of the menu disappears"). Float the menus instead. */
+.navbar .navbar-nav .nav-item.dropdown { position: relative; }
+.navbar .navbar-nav .dropdown-menu {
   position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 1060;
 }
+.navbar .navbar-nav .dropdown-menu.dropdown-menu-end { left: auto; right: 0; }
 
 .navbar-nav .nav-link {
-  font-size: .875rem;
+  font-size: .85rem;
   padding-left: .6rem;
   padding-right: .6rem;
   border-radius: 4px;
@@ -217,26 +225,36 @@ body { font-family: var(--bs-font-sans-serif); }
   content: '';
   display: block;
   height: 2px;
-  background: var(--ml-accent);
+  background: var(--hj-accent);
   border-radius: 2px;
   margin-top: 2px;
 }
 
+/* ── Exact brand orange as a Bootstrap-utility-compatible color, for ticket
+   status/priority badges that need to mean "in progress / needs attention"
+   without reusing --bs-warning (already themed to a *different*, muted
+   orange-red - rgb(195,87,33) - not the same value as the public site's own
+   --hj-orange). Written the same way Bootstrap's own bg-*/text-* utilities
+   are internally, so it composes correctly with bg-opacity-* utilities
+   (e.g. `bg-hj-orange bg-opacity-10`) exactly like a native Bootstrap color. */
+.bg-hj-orange { --bs-bg-opacity: 1; background-color: rgba(223, 83, 17, var(--bs-bg-opacity)) !important; }
+.text-hj-orange { color: var(--hj-orange) !important; }
+
 /* Dark dropdown tweaks */
 .dropdown-menu-dark .dropdown-header {
-  color: var(--ml-ink-400);
+  color: var(--hj-ink-400);
   font-size: .7rem;
   font-weight: 700;
   letter-spacing: .06em;
   text-transform: uppercase;
   padding-top: .6rem;
 }
-.dropdown-menu-dark .dropdown-item { font-size: .875rem; }
+.dropdown-menu-dark .dropdown-item { font-size: .85rem; }
 .dropdown-menu-dark .dropdown-item:hover { background: rgba(255,255,255,.08); }
 
 /* Mobile offcanvas section labels */
 .mobile-nav-section {
-  color: var(--ml-periwinkle);
+  color: var(--hj-periwinkle);
   font-size: .7rem;
   font-weight: 700;
   letter-spacing: .08em;
@@ -245,12 +263,12 @@ body { font-family: var(--bs-font-sans-serif); }
 }
 
 /* ── Notification badge ──────────────────────────────────────────────────────── */
-.notif-bell { font-size: 1.1rem; padding: 4px 8px; text-decoration: none; }
-.notif-bell:hover .fa-bell { color: var(--ml-peach) !important; }
+.notif-bell { font-size: 1.125rem; padding: 4px 8px; text-decoration: none; }
+.notif-bell:hover .fa-bell { color: var(--hj-peach) !important; }
 .notif-count {
   position: absolute; top: 0; right: 0;
   background: var(--status-danger); color: #fff;
-  font-size: .6rem; font-weight: 700;
+  font-size: .7rem; font-weight: 700;
   border-radius: 10px; padding: 1px 5px;
   min-width: 16px; text-align: center;
   line-height: 1.4;
@@ -277,11 +295,10 @@ body { background-color: var(--bs-body-bg); overflow-x: hidden; }
 
 /* Mobile adjustments */
 @media (max-width: 767.98px) {
-  /* Extra bottom clearance so the fixed support-widget FAB (bottom-right,
-     ~80px footprint) never sits over the last row of page content/buttons. */
-  .main-content { padding: 1rem !important; padding-bottom: 96px !important; }
+  .main-content { padding: 1rem !important; }
   .col-md-10 { width: 100% !important; }
-  .fs-3, .fs-4 { font-size: 1.1rem !important; }
+  .fs-3, .fs-4 { font-size: 1.125rem !important; }
+  .kpi-val { font-size: 1.333rem !important; }
   .card-body { padding: 0.875rem !important; }
   .btn-group .btn { font-size: .75rem; padding: .25rem .5rem; }
 
@@ -298,6 +315,7 @@ body { background-color: var(--bs-body-bg); overflow-x: hidden; }
 /* Tablet adjustments */
 @media (min-width: 768px) and (max-width: 1199.98px) {
   .main-content { padding: 1.25rem !important; }
+  .kpi-val { font-size: 1.6rem !important; }
 }
 
 /* ── Mobile-collapsible sections (progressive disclosure on phone) ─────────────── */
@@ -312,7 +330,7 @@ details.mobile-collapsible summary {
   background: var(--bs-tertiary-bg, #f8f9fa);
   border: 1px solid var(--bs-border-color);
   font-weight: 600;
-  font-size: .9rem;
+  font-size: .85rem;
   margin-bottom: .75rem;
 }
 details.mobile-collapsible summary::-webkit-details-marker { display: none; }
@@ -331,7 +349,7 @@ details.mobile-collapsible[open] summary { margin-bottom: 1rem; }
   width: 48px; height: 48px;
   border-radius: 10px;
   display: flex; align-items: center; justify-content: center;
-  font-size: 1.3rem;
+  font-size: 1.333rem;
 }
 .badge-priority { font-size: .75rem; }
 .table-hover tbody tr:hover { background-color: rgba(var(--bs-primary-rgb), .06); cursor: pointer; }
@@ -345,12 +363,695 @@ details.mobile-collapsible[open] summary { margin-bottom: 1rem; }
   cursor: pointer;
   transition: border-color .2s, background .2s;
 }
-.drop-zone.drag-over { border-color: var(--ml-brand); background: rgba(37,20,190,.05); }
-.drop-zone:hover { border-color: var(--ml-brand); }
+.drop-zone.drag-over { border-color: var(--hj-brand); background: rgba(195,87,33,.05); }
+.drop-zone:hover { border-color: var(--hj-brand); }
 
 /* ── Theme toggle ────────────────────────────────────────────────────────────── */
 .theme-toggle { background: none; border: none; color: rgba(255,255,255,.7); padding: 4px 8px; cursor: pointer; }
-.theme-toggle:hover { color: var(--ml-peach); }
+.theme-toggle:hover { color: var(--hj-peach); }
 
 /* ── Keyboard shortcut badge ─────────────────────────────────────────────────── */
 kbd { font-size: .75rem; }
+
+/* ════════════════════════════════════════════════════════════════════════════
+   Public-site sync - makes the signed-in app read like the public pages:
+   warm off-white canvas, near-black top bar, quieter type scale and weights,
+   flat cards with hairline borders, and the public status palette.
+   Scoped to the light theme where surfaces change; type rules apply to both.
+   ════════════════════════════════════════════════════════════════════════════ */
+html { font-size: 1rem; }
+body { letter-spacing: -.003em; -webkit-font-smoothing: antialiased; }
+
+:root:not([data-bs-theme="dark"]) {
+  --surface-page: #F7F6F3;
+  --bs-body-bg: #F7F6F3; --bs-body-bg-rgb: 247,246,243;
+  --bs-body-color: #262524; --bs-body-color-rgb: 38,37,36;
+  --bs-secondary-color: #6f6d6a;
+  --bs-border-color: rgba(20,19,18,.09);
+  --border-default: rgba(20,19,18,.09);
+}
+.navbar.fixed-top { border-bottom: 1px solid rgba(255,255,255,.06); }
+
+/* Headings: same family as public, lighter weight, tighter tracking */
+h1, h2, h3, .h1, .h2, .h3 { font-weight: 700; letter-spacing: -.02em; }
+h4, h5, h6, .h4, .h5, .h6 { font-weight: 600; letter-spacing: -.01em; }
+h4, .h4 { font-size: 1.333rem; }
+h5, .h5 { font-size: 1.125rem; }
+h6, .h6 { font-size: 1rem; }
+.fw-bold { font-weight: 600 !important; }
+.text-muted { color: var(--bs-secondary-color) !important; }
+
+/* Cards: flat, hairline border, generous radius - like the public cards */
+.card {
+  border: 1px solid var(--bs-border-color);
+  border-radius: 12px;
+  box-shadow: 0 1px 2px rgba(20,19,18,.04);
+}
+.card.shadow-sm, .card.shadow { box-shadow: 0 1px 2px rgba(20,19,18,.04) !important; }
+.card > .card-header {
+  background: transparent;
+  border-bottom: 1px solid var(--bs-border-color);
+  font-weight: 600; font-size: 1rem;
+  padding: .85rem 1.1rem;
+}
+.card > .card-header h5, .card > .card-header h6,
+.card > .card-header .h5, .card > .card-header .h6 { font-size: 1rem; font-weight: 600; margin: 0; }
+.card > .card-header i { opacity: .85; }
+.card-body { padding: 1.1rem; }
+
+/* KPI tiles - smaller, calmer numbers */
+.kpi-val { font-size: 1.6rem; font-weight: 700; letter-spacing: -.02em; }
+
+/* Buttons & segmented controls a touch lighter */
+.btn { font-weight: 500; }
+.btn-group-sm > .btn, .btn-sm { font-size: .85rem; }
+
+/* Tables: quieter header row */
+.table > thead th { font-size: .7rem; text-transform: uppercase; letter-spacing: .05em; font-weight: 600; color: var(--bs-secondary-color); }
+
+/* Badges / pills in the public style */
+.badge { font-weight: 600; letter-spacing: .02em; }
+
+/* Info tone: public steel blue instead of periwinkle (alerts, badges, .text-info) */
+:root {
+  --status-info: #457b9d; --status-info-soft: #E3ECF3;
+  --bs-info: #457b9d; --bs-info-rgb: 69,123,157;
+  --bs-info-bg-subtle: #E3ECF3; --bs-info-border-subtle: #B5CBDB; --bs-info-text-emphasis: #24465E;
+}
+.alert-info { background: #E3ECF3; border-color: #B5CBDB; color: #24465E; }
+.badge.bg-info, .bg-info:not(.bg-opacity-10):not(.bg-opacity-25) { background-color: #457b9d !important; color: #fff !important; }
+.alert { border-radius: 10px; }
+
+/* ════════════════════════════════════════════════════════════════════════════
+   Dark theme. The brand remap above sets --bs-body-bg / --bs-body-color /
+   borders etc. on plain :root, which has the same specificity as Bootstrap's
+   own [data-bs-theme=dark] block and loads after it - so the light values
+   always won and the theme toggle changed nothing visible. :root[data-bs-theme]
+   (0,2,0) outranks both :root and the :root:not(...) light block above.
+   ════════════════════════════════════════════════════════════════════════════ */
+:root:not([data-ut-theme])[data-bs-theme="dark"] {
+  color-scheme: dark;
+
+  /* Surfaces / borders */
+  --surface-page:#121220; --surface-card:#1A1A2B; --surface-sunken:#151524;
+  --surface-brand-soft:#1E1A4A; --surface-muted:#26263A;
+  --border-default:rgba(255,255,255,.10); --border-subtle:rgba(255,255,255,.06); --border-strong:#CFCFE0;
+
+  /* Body / text */
+  --bs-body-bg:#121220;          --bs-body-bg-rgb:18,18,32;
+  --bs-body-color:#E6E6EE;       --bs-body-color-rgb:230,230,238;
+  --bs-emphasis-color:#FFFFFF;   --bs-emphasis-color-rgb:255,255,255;
+  --bs-secondary-color:rgba(230,230,238,.68); --bs-secondary-color-rgb:230,230,238;
+  --bs-secondary-bg:#1F1F31;     --bs-secondary-bg-rgb:31,31,49;
+  --bs-tertiary-color:rgba(230,230,238,.5);
+  --bs-tertiary-bg:#1A1A2B;      --bs-tertiary-bg-rgb:26,26,43;
+  --bs-heading-color:#F2F2F7;
+  --bs-border-color:rgba(255,255,255,.10);
+  --bs-border-color-translucent:rgba(255,255,255,.12);
+
+  /* Light-ish tokens re-pointed so .bg-light / .text-dark style usages stay legible */
+  --bs-light:#26263A; --bs-light-rgb:38,38,58;
+
+  /* Links - brighter green so they read on dark */
+  --bs-link-color:#BCB5F7;       --bs-link-color-rgb:188,181,247;
+  --bs-link-hover-color:#D6D1FB; --bs-link-hover-color-rgb:214,209,251;
+
+  /* Subtle / emphasis variants (alerts, *-subtle badges such as forum themes) */
+  --bs-primary-text-emphasis:#D6D1FB;   --bs-primary-bg-subtle:#1E1A4A;   --bs-primary-border-subtle:#3A3480;
+  --bs-success-text-emphasis:#7FD3A9;   --bs-success-bg-subtle:#123024;   --bs-success-border-subtle:#1F5A40;
+  --bs-info-text-emphasis:#9CC3DC;      --bs-info-bg-subtle:#16262F;      --bs-info-border-subtle:#2B4A5E;
+  --bs-warning-text-emphasis:#F3B48F;   --bs-warning-bg-subtle:#33200F;   --bs-warning-border-subtle:#6B3A1A;
+  --bs-danger-text-emphasis:#F0A3A3;    --bs-danger-bg-subtle:#331919;    --bs-danger-border-subtle:#6B2E2E;
+  --bs-secondary-text-emphasis:#C8C8D8; --bs-secondary-bg-subtle:#1F1F31; --bs-secondary-border-subtle:#3A3A52;
+  --bs-light-text-emphasis:#E6E6EE;     --bs-light-bg-subtle:#1F1F31;     --bs-light-border-subtle:#3A3A52;
+  --bs-dark-text-emphasis:#E6E6EE;      --bs-dark-bg-subtle:#0E0E18;      --bs-dark-border-subtle:#2A2A40;
+
+  --bs-box-shadow:0 .5rem 1.5rem rgba(0,0,0,.45);
+  --bs-box-shadow-sm:0 .25rem .5rem rgba(0,0,0,.35);
+  --bs-box-shadow-lg:0 1rem 3rem rgba(0,0,0,.5);
+}
+
+/* Components that hard-code light values elsewhere in this file / templates */
+:root:not([data-ut-theme])[data-bs-theme="dark"] .card { background-color: var(--surface-card); box-shadow: none; }
+:root:not([data-ut-theme])[data-bs-theme="dark"] .card.shadow-sm, [data-bs-theme="dark"] .card.shadow { box-shadow: none !important; }
+:root:not([data-ut-theme])[data-bs-theme="dark"] .bg-white:not(.badge),
+:root:not([data-ut-theme])[data-bs-theme="dark"] .bg-light:not(.badge) { background-color: var(--surface-card) !important; }
+:root:not([data-ut-theme])[data-bs-theme="dark"] .text-dark:not(.badge) { color: var(--bs-body-color) !important; }
+:root:not([data-ut-theme])[data-bs-theme="dark"] .alert-info { background: var(--bs-info-bg-subtle); border-color: var(--bs-info-border-subtle); color: var(--bs-info-text-emphasis); }
+:root:not([data-ut-theme])[data-bs-theme="dark"] .btn-outline-secondary {
+  --bs-btn-color:#C8C8D8; --bs-btn-border-color:rgba(255,255,255,.3);
+  --bs-btn-hover-color:#fff; --bs-btn-hover-bg:#3A3A52; --bs-btn-hover-border-color:#3A3A52;
+}
+:root:not([data-ut-theme])[data-bs-theme="dark"] .list-group { --bs-list-group-bg: var(--surface-card); --bs-list-group-color: var(--bs-body-color); }
+:root:not([data-ut-theme])[data-bs-theme="dark"] .form-control,
+:root:not([data-ut-theme])[data-bs-theme="dark"] .form-select { background-color: var(--surface-sunken); color: var(--bs-body-color); }
+
+/* ════════════════════════════════════════════════════════════════════════════
+   Dashboard system - editorial look shared by every role's dashboard.
+   Serif display numbers and titles, one joined KPI band with hairline
+   dividers (no pastel icon tiles), a dark "hero" cell for the active filter,
+   green-ruled section heads, and a ledger-style ticket list.
+   Markup comes from the macros in templates/_macros.html.
+   ════════════════════════════════════════════════════════════════════════════ */
+:root {
+  --font-display: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --house: #2514BE;            /* Medtronic LABS navy */
+  --house-tint: #ECEBFA;       /* 10443E at ~10% on the canvas */
+  --hj-gold: #99EFC4;          /* accent: Medtronic LABS mint, used on the navy hero */
+  --tone-neutral: #8A8681; --tone-brand: var(--house); --tone-progress: var(--hj-orange);
+  --tone-info: #457b9d; --tone-success: var(--status-success); --tone-danger: #C0392B; --tone-gold: var(--hj-gold);
+  --hero-bg: var(--hj-brand-deep);
+}
+:root:not([data-ut-theme])[data-bs-theme="dark"] {
+  --tone-neutral: #9A968F; --tone-brand: #BCB5F7; --tone-progress: #F08A4B;
+  --tone-info: #7FB0CF; --tone-success: #5CC594; --tone-danger: #F07167; --tone-gold: #BCB5F7;
+  --hero-bg: #2514BE; --house: #BCB5F7; --house-tint: rgba(188,181,247,.08);
+}
+
+/* Page header */
+.dash-head {
+  display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; flex-wrap: wrap;
+  position: relative; padding-bottom: 1.1rem; margin-bottom: 1.5rem; border-bottom: 1px solid var(--bs-border-color);
+}
+.dash-head::after, .section-head::after {
+  content: ''; position: absolute; left: 0; bottom: -2px; width: 56px; height: 3px; border-radius: 2px; background: var(--house);
+}
+.dash-eyebrow {
+  font-size: .7rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase;
+  color: var(--tone-brand); margin-bottom: .4rem;
+}
+.dash-title {
+  font-family: var(--font-display); font-weight: 600; font-size: clamp(1.6rem, 2.4vw, 2rem);
+  font-variation-settings: 'SOFT' 50, 'WONK' 0; letter-spacing: -.02em; line-height: 1.15; margin: 0; color: var(--bs-emphasis-color);
+}
+.dash-sub { color: var(--bs-secondary-color); font-size: .85rem; margin: .35rem 0 0; max-width: 62ch; }
+.dash-actions { display: flex; gap: .5rem; flex-wrap: wrap; }
+
+/* KPI band */
+.kpi-strip {
+  display: grid; grid-template-columns: repeat(var(--kpi-n, 5), minmax(0, 1fr)); gap: 1px;
+  background: var(--bs-border-color); border: 1px solid var(--bs-border-color);
+  border-radius: 14px; overflow: hidden; margin-bottom: 1.75rem;
+}
+.kpi-cell {
+  position: relative; display: block; background: var(--surface-card); color: inherit; text-decoration: none;
+  padding: 1.15rem 1.3rem 1.05rem; min-width: 0; transition: background-color .15s;
+}
+a.kpi-cell:hover { background: var(--surface-sunken); color: inherit; }
+.kpi-num {
+  font-family: var(--font-display); font-weight: 600; font-size: 2.4rem; line-height: 1;
+  letter-spacing: -.02em; font-variant-numeric: tabular-nums lining-nums; color: var(--bs-emphasis-color);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.kpi-label {
+  display: flex; align-items: center; gap: .45rem; margin-top: .6rem;
+  font-size: .7rem; font-weight: 600; letter-spacing: .09em; text-transform: uppercase;
+  color: var(--bs-secondary-color);
+}
+.kpi-label::before { content: ''; flex: none; width: 7px; height: 7px; border-radius: 2px; background: var(--kpi-tone); }
+.kpi-note { font-size: .75rem; color: var(--bs-secondary-color); margin-top: .3rem; }
+
+.kpi-cell.is-alert::after { content: ''; position: absolute; inset: 0 0 auto 0; height: 3px; background: var(--tone-danger); }
+.kpi-cell.is-alert .kpi-num { color: var(--tone-danger); }
+
+.kpi-cell.is-hero, a.kpi-cell.is-hero:hover { background: var(--hero-bg); color: #fff; }
+.kpi-cell.is-hero .kpi-num { color: #fff; }
+.kpi-cell.is-hero .kpi-label, .kpi-cell.is-hero .kpi-note { color: rgba(255,255,255,.72); }
+.kpi-cell.is-hero .kpi-label::before { background: var(--hj-gold); }
+
+@media (max-width: 991.98px) {
+  .kpi-strip { grid-template-columns: repeat(min(var(--kpi-n, 4), 4), minmax(0, 1fr)); }
+}
+@media (max-width: 575.98px) {
+  .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kpi-cell:last-child:nth-child(odd) { grid-column: span 2; }
+  .kpi-num { font-size: 2rem; }
+  .kpi-cell { padding: 1rem; }
+}
+
+/* Section heads */
+.section-head {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 1rem;
+  position: relative; border-bottom: 1px solid var(--bs-border-color); padding-bottom: .55rem; margin: 2rem 0 1rem;
+}
+.section-head h2 {
+  font-family: var(--font-display); font-weight: 600; font-size: 1.333rem; letter-spacing: -.01em; margin: 0;
+}
+.section-meta { font-size: .75rem; color: var(--bs-secondary-color); white-space: nowrap; }
+
+/* Inside dashboards: quieter cards, serif card titles without decorative icons,
+   and dark green table headers. */
+.dash .card { box-shadow: none !important; border: 1px solid var(--bs-border-color) !important; border-radius: 14px; }
+.dash .card > .card-header {
+  background: transparent !important; font-family: var(--font-display); font-weight: 600;
+  font-size: 1rem; letter-spacing: -.005em; padding: .95rem 1.2rem;
+}
+.dash .card > .card-header > i.fas:first-child,
+.dash .card > .card-header > i.far:first-child { display: none; }
+.dash .table > thead > tr > th {
+  --bs-table-bg: var(--house-tint); --bs-table-accent-bg: var(--house-tint); --bs-table-bg-type: var(--house-tint);
+  --bs-table-color: var(--house);
+  color: var(--house); border-bottom: 2px solid var(--house); padding-top: .7rem; padding-bottom: .7rem;
+}
+.dash .table > tbody > tr > td { padding-top: .8rem; padding-bottom: .8rem; }
+
+/* Ticket ledger - one ruled panel instead of a stack of floating cards */
+.ticket-ledger {
+  background: var(--surface-card); border: 1px solid var(--bs-border-color); border-radius: 14px; overflow: hidden;
+}
+.ticket-row {
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 38%) 28px; gap: 2rem;
+  align-items: center; padding: 1.25rem 1.4rem; color: inherit; text-decoration: none;
+  border-top: 1px solid var(--bs-border-color); transition: background-color .15s;
+}
+.ticket-row:first-child { border-top: 0; }
+.ticket-row:hover { background: var(--surface-sunken); color: inherit; }
+.ticket-row:hover .ticket-go { color: var(--tone-brand); transform: translateX(3px); }
+.ticket-meta-top { display: flex; align-items: center; gap: .7rem; flex-wrap: wrap; margin-bottom: .35rem; }
+.ticket-ref {
+  font-size: .75rem; font-weight: 600; letter-spacing: .04em; color: var(--tone-brand);
+  font-variant-numeric: tabular-nums;
+}
+.ticket-flag {
+  font-size: .7rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--tone); display: inline-flex; align-items: center; gap: .35rem;
+}
+.ticket-flag::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
+.ticket-title {
+  font-family: var(--font-display); font-weight: 600; font-size: 1.125rem; letter-spacing: -.005em;
+  margin: 0 0 .25rem; color: var(--bs-emphasis-color);
+}
+.ticket-desc { font-size: .85rem; color: var(--bs-secondary-color); margin: 0 0 .55rem; line-height: 1.5; }
+.ticket-facts { display: flex; flex-wrap: wrap; font-size: .75rem; color: var(--bs-secondary-color); }
+.ticket-facts span + span::before { content: '\00B7'; margin: 0 .55rem; opacity: .6; }
+
+.ticket-status {
+  display: inline-flex; align-items: center; gap: .5rem; font-size: .85rem; font-weight: 600; color: var(--tone);
+  margin-bottom: .6rem;
+}
+.ticket-status::before {
+  content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--tone);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--tone) 18%, transparent);
+}
+.ticket-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.ticket-steps li { font-size: .7rem; color: var(--bs-secondary-color); letter-spacing: .02em; opacity: .8; }
+.ticket-steps li::before {
+  content: ''; display: block; height: 4px; border-radius: 2px; margin-bottom: .4rem;
+  background: var(--bs-border-color);
+}
+.ticket-steps li.done::before { background: var(--tone); }
+.ticket-steps li.now { color: var(--bs-emphasis-color); font-weight: 600; opacity: 1; }
+.ticket-resolved { font-size: .75rem; color: var(--tone-success); margin-top: .55rem; }
+.ticket-go { color: var(--bs-secondary-color); transition: transform .15s, color .15s; text-align: right; }
+
+@media (max-width: 767.98px) {
+  .ticket-row { grid-template-columns: minmax(0, 1fr); gap: .9rem; padding: 1.1rem; }
+  .ticket-go { display: none; }
+}
+
+/* Ticket queue table (agent / admin) */
+.ticket-table .table { font-size: .85rem; }
+.ticket-table .table > thead > tr > th {
+  font-size: .7rem; letter-spacing: .1em; white-space: nowrap;
+}
+.ticket-table .form-check-input { border-color: var(--bs-border-color); }
+.ticket-table-issue { font-weight: 600; color: var(--bs-emphasis-color); }
+.ticket-table tr.is-critical > td { background-color: color-mix(in srgb, var(--tone-danger) 5%, transparent); }
+.ticket-table tr.is-critical > td:first-child { box-shadow: inset 3px 0 0 var(--tone-danger); }
+.ticket-table td select.form-select { font-weight: 500; cursor: pointer; }
+.ticket-open {
+  display: inline-flex; align-items: center; gap: .4rem; white-space: nowrap;
+  font-size: .75rem; font-weight: 600; color: var(--tone-brand); text-decoration: none;
+}
+.ticket-open i { font-size: .7rem; transition: transform .15s; }
+.ticket-open:hover { color: var(--tone-brand); }
+.ticket-open:hover i { transform: translateX(3px); }
+
+/* Ticket detail page */
+.ticket-head-flags { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin-top: .6rem; }
+.ticket-head-flags .ticket-status { margin: 0; }
+.tag-chip {
+  display: inline-flex; align-items: center; font-size: .7rem; font-weight: 500; line-height: 1.5;
+  padding: .1rem .6rem; border-radius: 999px; color: var(--tone);
+  background: color-mix(in srgb, var(--tone) 9%, transparent);
+  border: 1px solid color-mix(in srgb, var(--tone) 30%, transparent);
+}
+.ticket-steps-lg { grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.ticket-steps-lg li { font-size: .7rem; }
+.ticket-steps-lg li::before { height: 6px; border-radius: 3px; }
+
+/* Tabs: underline, quiet counts, sans (not the serif card title) */
+.dash .card > .card-header:has(.nav-tabs) { font-family: var(--bs-font-sans-serif); font-size: inherit; padding-bottom: 0; }
+.ticket-page .card-header-tabs { border-bottom: 0; gap: .25rem; }
+.ticket-page .card-header-tabs .nav-link {
+  border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: transparent;
+  color: var(--bs-secondary-color); font-weight: 500 !important; font-size: .85rem; padding: .55rem .75rem .7rem;
+}
+.ticket-page .card-header-tabs .nav-link i { display: none; }
+.ticket-page .card-header-tabs .nav-link:hover { color: var(--bs-emphasis-color); }
+.ticket-page .card-header-tabs .nav-link.active { color: var(--bs-emphasis-color); border-bottom-color: var(--tone-brand); font-weight: 600 !important; }
+.ticket-page .card-header-tabs .nav-link .badge {
+  background: var(--bs-secondary-bg) !important; color: var(--bs-secondary-color) !important;
+  font-weight: 600; font-size: .7rem; border-radius: 999px;
+}
+
+/* Details: green small-caps section labels, quiet terms, readable values */
+.ticket-page .tab-pane h6.text-uppercase {
+  font-size: .7rem !important; letter-spacing: .14em; color: var(--tone-brand) !important; font-weight: 600 !important;
+}
+.ticket-page .tab-pane dl.row dt { font-weight: 500; color: var(--bs-secondary-color) !important; }
+.ticket-page .tab-pane dl.row dd { color: var(--bs-emphasis-color); overflow-wrap: anywhere; }
+.ticket-page #problemDesc { font-family: var(--font-display); font-size: 1.125rem; line-height: 1.65; color: var(--bs-emphasis-color); }
+
+/* Dark hero card header (e.g. Update Ticket) */
+.dash .card > .card-header.is-hero { background: var(--hero-bg) !important; color: #fff; border-bottom: 0; }
+.hero-chip {
+  font-family: var(--bs-font-sans-serif); font-size: .7rem; font-weight: 600; letter-spacing: .06em;
+  color: var(--hj-gold); border: 1px solid color-mix(in srgb, var(--hj-gold) 55%, transparent);
+  border-radius: 999px; padding: .1rem .55rem;
+}
+:root:not([data-ut-theme])[data-bs-theme="dark"] .hero-chip { color: #BCB5F7; }
+
+/* ════════════════════════════════════════════════════════════════════════════
+   App palette - one family built from the Medtronic LABS house colour #2514BE.
+   Signed-in app only (public pages carry data-ut-theme and keep their own).
+
+     House   #1A0E8C 900 · #2514BE 800 · #4A40CF 600 · #6165DE 400 · #BCB5F7 200 · #ECEBFA 50
+     Accent  #BCB5F7 mint (tint of the house colour - used sparingly on dark)
+     Status  muted to the same depth as the house colour so nothing shouts:
+             success #2F7D5B forest · warning #B5501F ochre · danger #A8383A brick
+             info #3E6A88 slate · neutral #8A8681 warm grey
+   Contrast (white text): #2514BE 10.9:1 · #4A40CF 6.1:1 · #A8383A 6.4:1 ·
+   #2F7D5B 5.0:1 · #3E6A88 5.8:1. Ochre #B5501F is a fill only (dark text on it, 5.1:1);
+   as text it darkens to #A84A1C (5.3:1), and neutral text to #6B6862 (5.1:1).
+   ════════════════════════════════════════════════════════════════════════════ */
+:root:not([data-ut-theme]) {
+  --house: #2514BE; --house-900: #1A0E8C; --house-600: #4A40CF; --house-400: #6165DE;
+  --house-200: #BCB5F7; --house-tint: #ECEBFA;
+
+  --hj-brand: #2514BE; --hj-brand-hover: #1A0E8C; --hj-brand-active: #120A63;
+  --hj-accent: #2514BE;
+  --hj-orange: #B5501F; --hj-orange-hover: #9A4419; --hj-orange-active: #7E3915;
+  --surface-brand: #2514BE; --surface-brand-soft: #ECEBFA; --border-brand: #2514BE;
+
+  --status-success: #2F7D5B; --status-success-soft: #E2F0E8;
+  --status-warning: #B5501F; --status-warning-soft: #FBE9DE;
+  --status-danger:  #A8383A; --status-danger-soft:  #F5E1E1;
+  --status-info:    #3E6A88; --status-info-soft:    #E3EBF1;
+  --focus-ring: #4A40CF;
+
+  --bs-primary: #2514BE;   --bs-primary-rgb: 37,20,190;
+  --bs-success: #2F7D5B;   --bs-success-rgb: 47,125,91;
+  --bs-warning: #B5501F;   --bs-warning-rgb: 181,80,31;
+  --bs-danger:  #A8383A;   --bs-danger-rgb: 168,56,58;
+  --bs-info:    #3E6A88;   --bs-info-rgb: 62,106,136;
+
+  --bs-primary-text-emphasis: #2514BE; --bs-primary-bg-subtle: #ECEBFA; --bs-primary-border-subtle: #BCB5F7;
+  --bs-success-text-emphasis: #1E5640; --bs-success-bg-subtle: #E2F0E8; --bs-success-border-subtle: #A7CFB9;
+  --bs-warning-text-emphasis: #6E2E10; --bs-warning-bg-subtle: #FBE9DE; --bs-warning-border-subtle: #F0B998;
+  --bs-danger-text-emphasis:  #6E2224; --bs-danger-bg-subtle:  #F5E1E1; --bs-danger-border-subtle:  #DDA9AA;
+  --bs-info-text-emphasis:    #24465E; --bs-info-bg-subtle:    #E3EBF1; --bs-info-border-subtle:    #B5CBDB;
+
+  --bs-link-color: #4A40CF;       --bs-link-color-rgb: 74,64,207;
+  --bs-link-hover-color: #2514BE; --bs-link-hover-color-rgb: 37,20,190;
+  --bs-focus-ring-color: rgba(74,64,207,.35);
+  --bs-box-shadow: 0 .5rem 1.5rem rgba(37,20,190,.08);
+  --bs-box-shadow-sm: 0 .25rem .5rem rgba(37,20,190,.06);
+  --bs-box-shadow-lg: 0 1rem 3rem rgba(37,20,190,.12);
+
+  --tone-brand: #2514BE; --tone-progress: #A84A1C; --tone-info: #3E6A88; --tone-neutral: #6B6862;
+  --tone-success: #2F7D5B; --tone-danger: #A8383A; --tone-gold: #6165DE;
+  --hero-bg: #2514BE;
+}
+:root:not([data-ut-theme])[data-bs-theme="dark"] {
+  --house: #BCB5F7; --house-tint: rgba(188,181,247,.08);
+  --hj-brand: #5A52D6; --hj-brand-hover: #4A40CF; --hj-brand-active: #3D33C8;
+  --surface-brand: #5A52D6;
+  --bs-primary: #5A52D6;   --bs-primary-rgb: 90,82,214;
+  --bs-success: #4FA37E;   --bs-success-rgb: 79,163,126;
+  --bs-warning: #EB956A;   --bs-warning-rgb: 235,149,106;
+  --bs-danger:  #D26668;   --bs-danger-rgb: 210,102,104;
+  --bs-info:    #6F9BBA;   --bs-info-rgb: 111,155,186;
+  --status-success: #4FA37E; --status-warning: #EB956A; --status-danger: #D26668; --status-info: #6F9BBA;
+  --bs-link-color: #BCB5F7; --bs-link-color-rgb: 188,181,247;
+  --bs-link-hover-color: #D6D1FB; --bs-link-hover-color-rgb: 214,209,251;
+  --bs-focus-ring-color: rgba(188,181,247,.35);
+  --tone-brand: #BCB5F7; --tone-progress: #EB956A; --tone-info: #7FA9C6;
+  --tone-success: #6CC197; --tone-danger: #E07B7D; --tone-gold: #BCB5F7;
+  --hero-bg: #2514BE;
+}
+
+/* Buttons bake literal hex in Bootstrap - re-point the ones the palette touches */
+:root:not([data-ut-theme]) .btn-success {
+  --bs-btn-bg: var(--bs-success); --bs-btn-border-color: var(--bs-success);
+  --bs-btn-hover-bg: #256548; --bs-btn-hover-border-color: #256548;
+  --bs-btn-active-bg: #1E5640; --bs-btn-active-border-color: #1E5640;
+  --bs-btn-disabled-bg: var(--bs-success); --bs-btn-disabled-border-color: var(--bs-success);
+}
+:root:not([data-ut-theme]) .btn-danger {
+  --bs-btn-bg: var(--bs-danger); --bs-btn-border-color: var(--bs-danger);
+  --bs-btn-hover-bg: #8E2F31; --bs-btn-hover-border-color: #8E2F31;
+  --bs-btn-active-bg: #6E2224; --bs-btn-active-border-color: #6E2224;
+  --bs-btn-disabled-bg: var(--bs-danger); --bs-btn-disabled-border-color: var(--bs-danger);
+}
+:root:not([data-ut-theme]) .btn-warning {
+  --bs-btn-color: #FFFFFF; --bs-btn-bg: var(--bs-warning); --bs-btn-border-color: var(--bs-warning);
+  --bs-btn-hover-color: #FFFFFF; --bs-btn-hover-bg: #9A4419; --bs-btn-hover-border-color: #9A4419;
+  --bs-btn-active-color: #fff; --bs-btn-active-bg: #7E3915; --bs-btn-active-border-color: #7E3915;
+  --bs-btn-disabled-color: #FFFFFF; --bs-btn-disabled-bg: var(--bs-warning); --bs-btn-disabled-border-color: var(--bs-warning);
+}
+:root:not([data-ut-theme]) .btn-info {
+  --bs-btn-bg: var(--bs-info); --bs-btn-border-color: var(--bs-info);
+  --bs-btn-hover-bg: #335A74; --bs-btn-hover-border-color: #335A74;
+  --bs-btn-active-bg: #2A4B61; --bs-btn-active-border-color: #2A4B61;
+}
+:root:not([data-ut-theme]) .btn-outline-success {
+  --bs-btn-color: var(--bs-success); --bs-btn-border-color: var(--bs-success);
+  --bs-btn-hover-color: #fff; --bs-btn-hover-bg: var(--bs-success); --bs-btn-hover-border-color: var(--bs-success);
+  --bs-btn-active-color: #fff; --bs-btn-active-bg: var(--bs-success); --bs-btn-active-border-color: var(--bs-success);
+}
+:root:not([data-ut-theme]) .btn-outline-danger {
+  --bs-btn-color: var(--bs-danger); --bs-btn-border-color: var(--bs-danger);
+  --bs-btn-hover-color: #fff; --bs-btn-hover-bg: var(--bs-danger); --bs-btn-hover-border-color: var(--bs-danger);
+  --bs-btn-active-color: #fff; --bs-btn-active-bg: var(--bs-danger); --bs-btn-active-border-color: var(--bs-danger);
+}
+:root:not([data-ut-theme]) .badge.bg-info,
+:root:not([data-ut-theme]) .bg-info:not(.bg-opacity-10):not(.bg-opacity-25) { background-color: var(--bs-info) !important; }
+:root:not([data-ut-theme]) .alert-info { background: var(--bs-info-bg-subtle); border-color: var(--bs-info-border-subtle); color: var(--bs-info-text-emphasis); }
+:root:not([data-ut-theme]) .badge.bg-warning { color: #FFFFFF !important; }
+
+/* Dashboard navigation + filters (macros: analytics_tabs, jump_nav, period_filter) */
+.dash-tabs {
+  display: flex; gap: .25rem; flex-wrap: wrap; margin: -.5rem 0 1.25rem;
+  border-bottom: 1px solid var(--bs-border-color);
+}
+.dash-tabs a {
+  padding: .55rem .9rem .65rem; font-size: .85rem; font-weight: 500; text-decoration: none;
+  color: var(--bs-secondary-color); border-bottom: 2px solid transparent; margin-bottom: -1px;
+}
+.dash-tabs a:hover { color: var(--bs-emphasis-color); }
+.dash-tabs a.is-active { color: var(--bs-emphasis-color); font-weight: 600; border-bottom-color: var(--house); }
+
+.jump-nav {
+  position: sticky; top: 64px; z-index: 5; display: flex; align-items: center; gap: .35rem; flex-wrap: wrap;
+  padding: .5rem .75rem; margin: 0 0 1.5rem; border: 1px solid var(--bs-border-color); border-radius: 999px;
+  background: color-mix(in srgb, var(--bs-body-bg) 88%, transparent); backdrop-filter: blur(8px);
+}
+.jump-nav-label {
+  font-size: .7rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--bs-secondary-color); margin-right: .35rem; padding-left: .25rem;
+}
+.jump-nav a {
+  font-size: .85rem; font-weight: 500; text-decoration: none; color: var(--bs-body-color);
+  padding: .2rem .65rem; border-radius: 999px;
+}
+.jump-nav a:hover { background: var(--house-tint); color: var(--house); }
+.section-head[id] { scroll-margin-top: 120px; }
+@media (max-width: 767.98px) { .jump-nav { position: static; border-radius: 14px; } }
+
+.period-filter {
+  display: inline-flex; align-items: center; gap: 2px; padding: 3px; border-radius: 999px;
+  background: var(--surface-card); border: 1px solid var(--bs-border-color); flex-wrap: wrap;
+}
+.period-filter-label {
+  font-size: .7rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--bs-secondary-color); padding: 0 .5rem 0 .6rem;
+}
+.period-filter a {
+  font-size: .75rem; font-weight: 500; text-decoration: none; color: var(--bs-body-color);
+  padding: .3rem .7rem; border-radius: 999px; white-space: nowrap;
+}
+.period-filter a:hover { background: var(--house-tint); color: var(--house); }
+.period-filter a.is-active { background: var(--hero-bg); color: #fff; }
+.period-filter a:focus-visible, .jump-nav a:focus-visible, .dash-tabs a:focus-visible {
+  outline: 2px solid var(--focus-ring); outline-offset: 2px;
+}
+
+/* ════════════════════════════════════════════════════════════════════════════
+   Typography system - one scale, two faces, used the same way on every page.
+
+   Scale (1rem = 15px, ~1.2 ratio) - every font-size in the app snaps to it:
+     --fs-2xs .7rem   tiny meta, timestamps, chip text
+     --fs-xs  .75rem  uppercase labels, eyebrows, table headings, badges
+     --fs-sm  .85rem  secondary text, table cells, small buttons/inputs
+     --fs-md  1rem    body, inputs, buttons, card titles
+     --fs-lg  1.125rem list titles, h5
+     --fs-xl  1.333rem section headings, h3/h4
+     --fs-2xl 1.6rem  h2, compact page titles
+     --fs-3xl 2rem    page titles, h1
+     --fs-4xl 2.4rem  headline numbers (KPI band)
+     --fs-5xl 3.2rem / --fs-6xl 4rem  public display / hero
+
+   Faces: Fraunces (serif) ONLY at display tier - page titles, section
+   headings, headline numbers. Everything at component level (card titles,
+   buttons, tables, list titles, body) is Poppins. Never mix them inside one
+   component.
+   ════════════════════════════════════════════════════════════════════════════ */
+:root {
+  --fs-2xs: .7rem; --fs-xs: .75rem; --fs-sm: .85rem; --fs-md: 1rem; --fs-lg: 1.125rem;
+  --fs-xl: 1.333rem; --fs-2xl: 1.6rem; --fs-3xl: 2rem; --fs-4xl: 2.4rem; --fs-5xl: 3.2rem; --fs-6xl: 4rem;
+}
+
+/* Signed-in app element defaults (public pages keep their own ut_base rules) */
+:root:not([data-ut-theme]) h1, :root:not([data-ut-theme]) .h1 { font-size: var(--fs-3xl); }
+:root:not([data-ut-theme]) h2, :root:not([data-ut-theme]) .h2 { font-size: var(--fs-2xl); }
+:root:not([data-ut-theme]) h3, :root:not([data-ut-theme]) .h3,
+:root:not([data-ut-theme]) h4, :root:not([data-ut-theme]) .h4 { font-size: var(--fs-xl); }
+:root:not([data-ut-theme]) h5, :root:not([data-ut-theme]) .h5 { font-size: var(--fs-lg); }
+:root:not([data-ut-theme]) h6, :root:not([data-ut-theme]) .h6 { font-size: var(--fs-md); }
+:root:not([data-ut-theme]) .small, :root:not([data-ut-theme]) small { font-size: var(--fs-sm); }
+:root:not([data-ut-theme]) .badge { font-size: var(--fs-xs); }
+:root:not([data-ut-theme]) .table { font-size: var(--fs-sm); }
+:root:not([data-ut-theme]) .table > thead th { font-size: var(--fs-xs); }
+:root:not([data-ut-theme]) .form-control, :root:not([data-ut-theme]) .form-select,
+:root:not([data-ut-theme]) .btn { font-size: var(--fs-md); }
+:root:not([data-ut-theme]) .form-control-sm, :root:not([data-ut-theme]) .form-select-sm,
+:root:not([data-ut-theme]) .btn-sm, :root:not([data-ut-theme]) .btn-group-sm > .btn,
+:root:not([data-ut-theme]) .dropdown-item, :root:not([data-ut-theme]) .form-label { font-size: var(--fs-sm); }
+:root:not([data-ut-theme]) .fs-3 { font-size: var(--fs-2xl) !important; }
+:root:not([data-ut-theme]) .fs-4 { font-size: var(--fs-xl) !important; }
+:root:not([data-ut-theme]) .fs-5 { font-size: var(--fs-lg) !important; }
+:root:not([data-ut-theme]) .fs-6 { font-size: var(--fs-md) !important; }
+:root:not([data-ut-theme]) .kpi-val { font-size: var(--fs-2xl); }
+
+/* Display tier - serif */
+.dash-title { font-size: clamp(var(--fs-2xl), 2.4vw, var(--fs-3xl)); }
+.section-head h2 { font-size: var(--fs-xl); }
+.kpi-num { font-size: var(--fs-4xl); }
+@media (max-width: 575.98px) { .kpi-num { font-size: var(--fs-3xl); } }
+
+/* Component tier - sans, so no component mixes faces (fixes card headers
+   where the serif title sat beside sans buttons) */
+.dash .card > .card-header {
+  font-family: var(--bs-font-sans-serif); font-size: var(--fs-md); font-weight: 600; letter-spacing: 0;
+}
+.ticket-title { font-family: var(--bs-font-sans-serif); font-size: var(--fs-lg); font-weight: 600; letter-spacing: -.005em; }
+.ticket-page #problemDesc { font-family: var(--bs-font-sans-serif); font-size: var(--fs-md); line-height: 1.7; }
+
+/* Balanced rhythm: one vertical spacing step between groups, one inside them */
+.dash .section-head { margin-top: 2.25rem; }
+.dash .dash-head + .section-head, .dash .jump-nav + .section-head, .dash .dash-tabs + .section-head { margin-top: 0; }
+.dash .kpi-strip + .section-head { margin-top: 2rem; }
+.dash .card { margin-bottom: 1.5rem; }
+.dash .row > [class*="col"] > .card { margin-bottom: 0; }
+.dash .row.g-4, .dash .row.g-3 { margin-bottom: 1.5rem; }
+
+/* ════════════════════════════════════════════════════════════════════════════
+   One typeface, Tools-page pattern everywhere.
+   The Tools pages (Canned Responses etc.) are the reference: Poppins only,
+   bold sans page title + plain subtitle, cards with an icon in a solid header.
+   Dashboards, ticket pages and the forum follow the same pattern - no serif.
+   ════════════════════════════════════════════════════════════════════════════ */
+:root { --font-display: var(--bs-font-sans-serif); }
+
+/* Page header = Tools page header (h4.fw-bold + muted subtitle) */
+.dash-head { border-bottom: 0; padding-bottom: 0; align-items: center; }
+.dash-head::after { display: none; }
+.dash-title {
+  font-family: var(--bs-font-sans-serif); font-size: var(--fs-xl); font-weight: 700;
+  letter-spacing: -.01em; line-height: 1.25; font-variation-settings: normal;
+}
+.dash-sub { font-size: var(--fs-sm); margin-top: .15rem; }
+.dash-eyebrow { font-size: var(--fs-2xs); letter-spacing: .12em; margin-bottom: .3rem; }
+
+/* Section heading = card-title weight, hairline only */
+.section-head { margin-bottom: .9rem; }
+.section-head::after { display: none; }
+.section-head h2 {
+  font-family: var(--bs-font-sans-serif); font-size: var(--fs-lg); font-weight: 600; letter-spacing: -.005em;
+}
+
+/* Headline numbers - still the largest thing in the band, same face */
+.kpi-num {
+  font-family: var(--bs-font-sans-serif); font-weight: 700; font-size: var(--fs-3xl); letter-spacing: -.02em;
+}
+@media (max-width: 575.98px) { .kpi-num { font-size: var(--fs-2xl); } }
+
+/* Cards = Tools cards: solid header with its icon, title at body size */
+.dash .card > .card-header {
+  background: var(--surface-card) !important; font-family: var(--bs-font-sans-serif);
+  font-size: var(--fs-md); font-weight: 600; padding: .85rem 1.2rem;
+}
+.dash .card > .card-header > i.fas:first-child,
+.dash .card > .card-header > i.far:first-child { display: inline-block; color: var(--house); margin-right: .5rem !important; }
+.dash .card > .card-header .fw-semibold > i.fas:first-child { color: var(--house); }
+.dash .card > .card-header.is-hero { background: var(--hero-bg) !important; color: #fff; }
+.dash .card > .card-header.is-hero > i.fas:first-child { color: var(--hj-gold); }
+
+/* Top-nav menus - one light style for every dropdown (Tickets, Analytics, Tools,
+   Admin, Integrations, account). Icons in one colour; meaning comes from the
+   label, not a rainbow of icon colours. */
+.navbar .nav-menu {
+  --bs-dropdown-bg: var(--surface-card); --bs-dropdown-color: var(--bs-body-color);
+  --bs-dropdown-border-color: var(--bs-border-color); --bs-dropdown-border-radius: 12px;
+  --bs-dropdown-link-color: var(--bs-body-color); --bs-dropdown-link-hover-color: var(--bs-emphasis-color);
+  --bs-dropdown-link-hover-bg: var(--house-tint); --bs-dropdown-link-active-bg: var(--house-tint);
+  --bs-dropdown-link-active-color: var(--house); --bs-dropdown-divider-bg: var(--bs-border-color);
+  --bs-dropdown-header-color: var(--bs-secondary-color);
+  min-width: 14rem; padding: .4rem; box-shadow: 0 12px 32px -12px rgba(37,20,190,.25);
+}
+.navbar .nav-menu .dropdown-item {
+  display: flex; align-items: center; gap: .1rem; border-radius: 8px;
+  padding: .5rem .75rem; font-size: var(--fs-sm); color: var(--bs-body-color) !important;
+}
+.navbar .nav-menu .dropdown-item > i:first-child {
+  width: 1.1rem; text-align: center; font-size: var(--fs-sm); color: var(--house) !important; opacity: .85;
+}
+.navbar .nav-menu .dropdown-item.text-danger,
+.navbar .nav-menu .dropdown-item.text-danger > i:first-child { color: var(--tone-danger) !important; }
+.navbar .nav-menu .dropdown-item:hover > i:first-child { opacity: 1; }
+.navbar .nav-menu .dropdown-header {
+  font-size: var(--fs-2xs); font-weight: 600; letter-spacing: .12em; text-transform: uppercase;
+  padding: .6rem .75rem .3rem;
+}
+.navbar .nav-menu .dropdown-divider { margin: .35rem .25rem; }
+.navbar .nav-menu kbd {
+  font-size: var(--fs-2xs); font-family: var(--bs-font-sans-serif); font-weight: 600; padding: .1rem .4rem;
+  color: var(--bs-secondary-color); background: var(--bs-secondary-bg); border: 1px solid var(--bs-border-color);
+  border-radius: 5px; box-shadow: none;
+}
+.navbar .nav-menu .badge { font-size: var(--fs-2xs); }
+:root:not([data-ut-theme])[data-bs-theme="dark"] .navbar .nav-menu { box-shadow: 0 12px 32px -12px rgba(0,0,0,.6); }
+
+/* "On this page" - a quiet line, not another boxed bar */
+.jump-nav {
+  border: 0; border-radius: 0; background: var(--bs-body-bg); backdrop-filter: none;
+  padding: .35rem 0; margin: 0 0 1.25rem; gap: .15rem;
+}
+.jump-nav-label { padding-left: 0; }
+.jump-nav a { font-size: var(--fs-sm); color: var(--bs-secondary-color); padding: .2rem .55rem; }
+.jump-nav a:hover { color: var(--house); background: var(--house-tint); }
+
+/* ════════════════════════════════════════════════════════════════════════════
+   Bangladesh UHIS additions
+   ════════════════════════════════════════════════════════════════════════════ */
+/* Partner logos in the dark top bar / offcanvas (BRAC mark is white-on-clear) */
+.brand-spice { height: 28px; width: auto; object-fit: contain; }
+.brand-brac  { height: 20px; width: auto; object-fit: contain; }
+.brand-divider { width: 1px; height: 22px; background: rgba(255,255,255,.25); }
+
+
+/* The dark theme re-points --bs-light to a dark surface, which turned
+   `.text-light` inside the always-dark top bar into dark-on-dark text
+   (user name, offcanvas links). Pin it to the bar's own light ink. */
+.navbar .text-light, #mobileSidebar .text-light { color: rgba(255, 255, 255, .85) !important; }

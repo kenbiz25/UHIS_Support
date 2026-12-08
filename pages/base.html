@@ -43,12 +43,15 @@
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/app.css') }}">
   <style>
-    :root { --sidebar-bg: #1e2a38; --nav-bg: {{ branding.nav_bg if branding and branding.nav_bg else 'var(--ml-brand, #2514BE)' }}; }
+    {# '#1e2a38' / '#2c2c2c' were the old defaults - treat them as "not customised"
+       and use the near-black indigo top bar of the design system. #}
+    {% set _nav_bg = branding.nav_bg if branding and branding.nav_bg and branding.nav_bg|lower not in ('#1e2a38', '#2c2c2c') else '#16133A' %}
+    :root { --sidebar-bg: {{ _nav_bg }}; --nav-bg: {{ _nav_bg }}; }
     {% block extra_styles %}{% endblock %}
   </style>
 </head>
@@ -56,12 +59,23 @@
 
 <a href="#main-content" class="skip-nav">Skip to main content</a>
 
+{% macro brand_logos() %}
+  {% if branding and branding.logo_url %}
+    <img src="{{ branding.logo_url }}" alt="{{ branding.app_name }}" style="max-height:32px; max-width:120px; object-fit:contain;">
+  {% else %}
+    <img src="{{ url_for('static', filename='images/spice-logo.png') }}" alt="SPICE" class="brand-spice">
+    <span class="brand-divider d-none d-sm-inline"></span>
+    <img src="{{ url_for('static', filename='images/brac-logo.png') }}" alt="BRAC" class="brand-brac d-none d-sm-inline">
+  {% endif %}
+{% endmacro %}
+
 {% if current_user.is_authenticated %}
+{% set ep = request.endpoint or '' %}
 <!-- Navbar with dropdown navigation -->
-<nav class="navbar fixed-top" style="background:var(--nav-bg, #1e2a38); height:56px;" aria-label="Main navigation">
+<nav class="navbar fixed-top" style="background:var(--nav-bg, #16133A); height:56px;" aria-label="Main navigation">
   <div class="container-fluid">
 
-    <!-- Hamburger — opens offcanvas on mobile/tablet -->
+    <!-- Hamburger - opens offcanvas on mobile/tablet -->
     <button class="btn btn-link text-white d-xxl-none me-2 p-0" type="button"
             data-bs-toggle="offcanvas" data-bs-target="#mobileSidebar" aria-label="Open navigation menu">
       <i class="fas fa-bars fa-lg"></i>
@@ -69,59 +83,43 @@
 
     <!-- Brand -->
     <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="{{ url_for('dashboard.main') }}">
-      {% if branding and branding.logo_url %}
-        <img src="{{ branding.logo_url }}" alt="{{ branding.app_name }}" style="max-height:32px; max-width:120px; object-fit:contain;">
-      {% else %}
-        <img src="{{ url_for('static', filename='images/spice-logo.png') }}" alt="SPICE" style="height:28px; width:auto; object-fit:contain;">
-        <span class="d-none d-sm-inline" style="width:1px; height:22px; background:rgba(255,255,255,.25);"></span>
-        <img src="{{ url_for('static', filename='images/brac-logo.png') }}" alt="BRAC" class="d-none d-sm-inline" style="height:22px; width:auto; object-fit:contain;">
-      {% endif %}
+      {{ brand_logos() }}
     </a>
 
-    <!-- Desktop nav items (hidden below xxl = 1400px — this row is wide with every
+    <!-- Desktop nav items (hidden below xxl = 1400px - this row is wide with every
          dropdown for admin roles; narrower screens use the hamburger/offcanvas
          instead of risking the row wrapping onto a 2nd line, see app.css) -->
     <ul class="navbar-nav d-none d-xxl-flex align-items-center gap-1 ms-3 me-auto">
 
       <li class="nav-item">
-        <a class="nav-link text-light {% if request.endpoint == 'dashboard.main' %}fw-semibold{% endif %}"
+        <a class="nav-link text-light {% if ep == 'dashboard.main' %}fw-semibold{% endif %}"
            href="{{ url_for('dashboard.main') }}">
           <i class="fas fa-tachometer-alt me-1"></i>Dashboard
         </a>
       </li>
 
       {% if current_user.role.value != 'Viewer' %}
-      <li class="nav-item dropdown">
-        <a class="nav-link text-light dropdown-toggle
-           {% if request.endpoint in ('dashboard.unified_inbox', 'tickets.create', 'notifs.inbox') or (request.endpoint and request.endpoint.startswith('kb.') and 'admin' not in request.endpoint) %}fw-semibold{% endif %}"
-           href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+      <li class="nav-item">
+        <a class="nav-link text-light {% if ep in ('dashboard.unified_inbox', 'tickets.create', 'tickets.detail') %}fw-semibold{% endif %}"
+           href="{{ url_for('dashboard.unified_inbox') }}">
           <i class="fas fa-ticket-alt me-1"></i>Tickets
         </a>
-        <ul class="dropdown-menu dropdown-menu-dark">
-          <li><a class="dropdown-item" href="{{ url_for('dashboard.unified_inbox') }}"><i class="fas fa-list me-2 text-primary"></i>All Tickets <kbd class="ms-2">I</kbd></a></li>
-          <li><a class="dropdown-item" href="{{ url_for('tickets.create') }}"><i class="fas fa-plus-circle me-2 text-success"></i>New Ticket <kbd class="ms-2">N</kbd></a></li>
-          <li><a class="dropdown-item" href="{{ url_for('notifs.inbox') }}">
-            <i class="fas fa-bell me-2 text-warning"></i>Notifications
-            {% if unread_notifications > 0 %}<span class="badge bg-danger ms-1">{{ unread_notifications }}</span>{% endif %}
-          </a></li>
-          <li><a class="dropdown-item" href="{{ url_for('kb.kb_index') }}"><i class="fas fa-question-circle me-2 text-info"></i>Help Center</a></li>
-        </ul>
       </li>
       {% endif %}
 
       {% if current_user.can_view_reports() %}
       <li class="nav-item dropdown">
         <a class="nav-link text-light dropdown-toggle
-           {% if request.endpoint in ('dashboard.analytics', 'dashboard.reports') %}fw-semibold{% endif %}"
-           href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+           {% if ep in ('dashboard.analytics', 'dashboard.reports', 'nudges.csat_dashboard') %}fw-semibold{% endif %}"
+           href="#" role="button" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false">
           <i class="fas fa-chart-line me-1"></i>Analytics
         </a>
-        <ul class="dropdown-menu dropdown-menu-dark">
-          <li><a class="dropdown-item" href="{{ url_for('dashboard.analytics') }}"><i class="fas fa-chart-line me-2 text-primary"></i>Analytics</a></li>
-          <li><a class="dropdown-item" href="{{ url_for('dashboard.reports') }}"><i class="fas fa-chart-bar me-2 text-primary"></i>Reports <kbd class="ms-2">R</kbd></a></li>
-          <li><hr class="dropdown-divider border-secondary"></li>
-          <li><a class="dropdown-item" href="{{ url_for('tickets.export_excel') }}"><i class="fas fa-file-excel me-2 text-success"></i>Export Excel</a></li>
-          <li><a class="dropdown-item" href="{{ url_for('tickets.export_csv') }}"><i class="fas fa-file-csv me-2 text-success"></i>Export CSV</a></li>
+        <ul class="dropdown-menu nav-menu">
+          <li><a class="dropdown-item" href="{{ url_for('dashboard.analytics') }}"><i class="fas fa-chart-line me-2"></i>Analytics</a></li>
+          <li><a class="dropdown-item" href="{{ url_for('dashboard.reports') }}"><i class="fas fa-chart-bar me-2"></i>Reports <kbd class="ms-auto">R</kbd></a></li>
+          <li><hr class="dropdown-divider"></li>
+          <li><a class="dropdown-item" href="{{ url_for('tickets.export_excel') }}"><i class="fas fa-file-excel me-2"></i>Export Excel</a></li>
+          <li><a class="dropdown-item" href="{{ url_for('tickets.export_csv') }}"><i class="fas fa-file-csv me-2"></i>Export CSV</a></li>
         </ul>
       </li>
       {% endif %}
@@ -129,27 +127,29 @@
       {% if current_user.can_update_tickets() %}
       <li class="nav-item dropdown">
         <a class="nav-link text-light dropdown-toggle
-           {% if request.endpoint in ('admin_tools.canned_responses', 'admin_tools.saved_views') %}fw-semibold{% endif %}"
-           href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+           {% if ep in ('admin_tools.canned_responses', 'admin_tools.saved_views') %}fw-semibold{% endif %}"
+           href="#" role="button" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false">
           <i class="fas fa-tools me-1"></i>Tools
         </a>
-        <ul class="dropdown-menu dropdown-menu-dark">
-          <li><a class="dropdown-item" href="{{ url_for('admin_tools.canned_responses') }}"><i class="fas fa-comment-dots me-2 text-info"></i>Canned Replies</a></li>
-          <li><a class="dropdown-item" href="{{ url_for('admin_tools.saved_views') }}"><i class="fas fa-bookmark me-2 text-warning"></i>Saved Views</a></li>
+        <ul class="dropdown-menu nav-menu">
+          <li><a class="dropdown-item" href="{{ url_for('admin_tools.canned_responses') }}"><i class="fas fa-comment-dots me-2"></i>Canned Replies</a></li>
+          <li><a class="dropdown-item" href="{{ url_for('admin_tools.saved_views') }}"><i class="fas fa-bookmark me-2"></i>Saved Views</a></li>
         </ul>
       </li>
       {% endif %}
 
       {% if current_user.is_admin() %}
       <li class="nav-item dropdown">
-        <a class="nav-link text-light dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+        <a class="nav-link text-light dropdown-toggle
+           {% if ep in ('dashboard.users', 'auth.register', 'admin_tools.tags', 'admin_tools.custom_fields', 'admin_tools.sla', 'admin_tools.taxonomy', 'admin_tools.branding', 'dashboard.audit_log') or ep.startswith('automation.') or ep.startswith('kb.kb_admin') %}fw-semibold{% endif %}"
+           href="#" role="button" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false">
           <i class="fas fa-cog me-1"></i>Admin
         </a>
-        <ul class="dropdown-menu dropdown-menu-dark">
+        <ul class="dropdown-menu nav-menu">
           <li><h6 class="dropdown-header">Users</h6></li>
           <li><a class="dropdown-item" href="{{ url_for('dashboard.users') }}"><i class="fas fa-users me-2"></i>Users</a></li>
           <li><a class="dropdown-item" href="{{ url_for('auth.register') }}"><i class="fas fa-user-plus me-2"></i>Add User</a></li>
-          <li><hr class="dropdown-divider border-secondary"></li>
+          <li><hr class="dropdown-divider"></li>
           <li><h6 class="dropdown-header">Configuration</h6></li>
           <li><a class="dropdown-item" href="{{ url_for('admin_tools.tags') }}"><i class="fas fa-tags me-2"></i>Tags</a></li>
           <li><a class="dropdown-item" href="{{ url_for('admin_tools.custom_fields') }}"><i class="fas fa-sliders-h me-2"></i>Custom Fields</a></li>
@@ -157,7 +157,7 @@
           <li><a class="dropdown-item" href="{{ url_for('admin_tools.taxonomy') }}"><i class="fas fa-sitemap me-2"></i>Issue Taxonomy</a></li>
           <li><a class="dropdown-item" href="{{ url_for('automation.index') }}"><i class="fas fa-robot me-2"></i>Automation Rules</a></li>
           <li><a class="dropdown-item" href="{{ url_for('kb.kb_admin_articles') }}"><i class="fas fa-book me-2"></i>Knowledge Base</a></li>
-          <li><hr class="dropdown-divider border-secondary"></li>
+          <li><hr class="dropdown-divider"></li>
           <li><h6 class="dropdown-header">System</h6></li>
           <li><a class="dropdown-item" href="{{ url_for('admin_tools.branding') }}"><i class="fas fa-paint-brush me-2"></i>Branding</a></li>
           <li><a class="dropdown-item" href="{{ url_for('dashboard.audit_log') }}"><i class="fas fa-shield-alt me-2"></i>Audit Log</a></li>
@@ -165,18 +165,20 @@
       </li>
 
       <li class="nav-item dropdown">
-        <a class="nav-link text-light dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+        <a class="nav-link text-light dropdown-toggle
+           {% if ep in ('admin_tools.integrations_page', 'admin_tools.manage_locations', 'webhooks.whatsapp_inbox', 'nudges.broadcasts') or ep.startswith('admin_tools.escalation') %}fw-semibold{% endif %}"
+           href="#" role="button" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false">
           <i class="fas fa-plug me-1"></i>Integrations
         </a>
-        <ul class="dropdown-menu dropdown-menu-dark">
+        <ul class="dropdown-menu nav-menu">
           <li><a class="dropdown-item" href="{{ url_for('admin_tools.integrations_page') }}"><i class="fas fa-plug me-2"></i>Integrations</a></li>
           <li><a class="dropdown-item" href="{{ url_for('admin_tools.manage_locations') }}"><i class="fas fa-globe me-2"></i>Locations</a></li>
           <li><a class="dropdown-item" href="{{ url_for('admin_tools.escalation_matrices') }}"><i class="fas fa-sitemap me-2"></i>Escalation Matrices</a></li>
-          <li><hr class="dropdown-divider border-secondary"></li>
+          <li><hr class="dropdown-divider"></li>
           <li><h6 class="dropdown-header">Channels</h6></li>
-          <li><a class="dropdown-item" href="{{ url_for('webhooks.whatsapp_inbox') }}"><i class="fab fa-whatsapp me-2 text-success"></i>WhatsApp Inbox</a></li>
-          <li><a class="dropdown-item" href="{{ url_for('nudges.broadcasts') }}"><i class="fas fa-bullhorn me-2 text-primary"></i>Broadcasts</a></li>
-          <li><a class="dropdown-item" href="{{ url_for('nudges.csat_dashboard') }}"><i class="fas fa-star me-2 text-warning"></i>CSAT Ratings</a></li>
+          <li><a class="dropdown-item" href="{{ url_for('webhooks.whatsapp_inbox') }}"><i class="fab fa-whatsapp me-2"></i>WhatsApp Inbox</a></li>
+          <li><a class="dropdown-item" href="{{ url_for('nudges.broadcasts') }}"><i class="fas fa-bullhorn me-2"></i>Broadcasts</a></li>
+          <li><a class="dropdown-item" href="{{ url_for('nudges.csat_dashboard') }}"><i class="fas fa-star me-2"></i>CSAT Ratings</a></li>
         </ul>
       </li>
       {% endif %}
@@ -186,15 +188,15 @@
     <!-- Right side utilities -->
     <div class="d-flex align-items-center gap-2 ms-auto">
       <span class="text-light small d-none d-xl-inline">
-        <i class="fas fa-user-circle me-1 text-info"></i>{{ current_user.full_name }}
+        <i class="fas fa-user-circle me-1"></i>{{ current_user.full_name }}
         <span class="badge bg-info text-white ms-1">{{ current_user.role.value }}</span>
       </span>
       <div class="dropdown">
-        <button class="theme-toggle dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false"
-                title="Change language" aria-label="Change language" style="font-size:.8rem;">
+        <button class="theme-toggle dropdown-toggle" type="button" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false"
+                title="Change language" aria-label="Change language" style="font-size:.85rem;">
           {{ 'বাং' if session.get('lang') == 'bn' else 'EN' }}
         </button>
-        <ul class="dropdown-menu dropdown-menu-end">
+        <ul class="dropdown-menu dropdown-menu-end nav-menu">
           <li><a class="dropdown-item {{ 'active' if session.get('lang', 'en') == 'en' else '' }}"
                  href="{{ url_for('auth.set_language', lang='en') }}?next={{ request.path|urlencode }}">English</a></li>
           <li><a class="dropdown-item {{ 'active' if session.get('lang') == 'bn' else '' }}"
@@ -215,11 +217,13 @@
         {% endif %}
       </a>
       <div class="dropdown">
-        <button class="btn btn-sm btn-outline-light dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+        <button class="btn btn-sm btn-outline-light dropdown-toggle" type="button" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false"
+                aria-label="Account menu">
           <i class="fas fa-ellipsis-v"></i>
         </button>
-        <ul class="dropdown-menu dropdown-menu-end">
+        <ul class="dropdown-menu dropdown-menu-end nav-menu">
           <li><a class="dropdown-item" href="{{ url_for('auth.preferences') }}"><i class="fas fa-sliders-h me-2"></i>Preferences</a></li>
+          <li><a class="dropdown-item" href="{{ url_for('kb.kb_index') }}"><i class="fas fa-question-circle me-2"></i>Help Center</a></li>
           <li><hr class="dropdown-divider"></li>
           <li><a class="dropdown-item text-danger" href="{{ url_for('auth.logout') }}"><i class="fas fa-sign-out-alt me-2"></i>Logout</a></li>
         </ul>
@@ -231,11 +235,10 @@
 
 <!-- Mobile / tablet offcanvas nav (all items, opens via hamburger) -->
 <div class="offcanvas offcanvas-start" tabindex="-1" id="mobileSidebar" aria-labelledby="mobileSidebarLabel"
-     style="background:var(--nav-bg, #2514BE); max-width:280px;">
+     style="background:var(--nav-bg, #16133A); max-width:280px;">
   <div class="offcanvas-header border-bottom border-secondary">
     <h6 class="offcanvas-title text-white d-flex align-items-center gap-2" id="mobileSidebarLabel">
-      <img src="{{ url_for('static', filename='images/spice-logo.png') }}" alt="SPICE" style="height:24px; width:auto;">
-      <img src="{{ url_for('static', filename='images/brac-logo.png') }}" alt="BRAC" style="height:18px; width:auto;">
+      {{ brand_logos() }}
     </h6>
     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
   </div>
@@ -243,15 +246,10 @@
     <ul class="nav flex-column mt-1">
       <li class="nav-item"><a class="nav-link text-light" href="{{ url_for('dashboard.main') }}"><i class="fas fa-tachometer-alt me-2"></i>Dashboard</a></li>
       {% if current_user.role.value != 'Viewer' %}
-      <li class="nav-item"><a class="nav-link text-light" href="{{ url_for('tickets.create') }}"><i class="fas fa-plus-circle me-2"></i>New Ticket</a></li>
       <li class="nav-item"><a class="nav-link text-light" href="{{ url_for('dashboard.unified_inbox') }}"><i class="fas fa-ticket-alt me-2"></i>Tickets</a></li>
       {% endif %}
-      <li class="nav-item">
-        <a class="nav-link text-light" href="{{ url_for('notifs.inbox') }}">
-          <i class="fas fa-bell me-2"></i>Notifications
-          {% if unread_notifications > 0 %}<span class="badge bg-danger ms-1">{{ unread_notifications }}</span>{% endif %}
-        </a>
-      </li>
+      <li class="nav-item"><a class="nav-link text-light" href="{{ url_for('notifs.inbox') }}"><i class="fas fa-bell me-2"></i>Notifications
+        {% if unread_notifications > 0 %}<span class="badge bg-danger ms-1">{{ unread_notifications }}</span>{% endif %}</a></li>
       <li class="nav-item"><a class="nav-link text-light" href="{{ url_for('kb.kb_index') }}"><i class="fas fa-question-circle me-2"></i>Help Center</a></li>
       {% if current_user.can_view_reports() %}
       <li class="nav-item"><div class="mobile-nav-section">Analytics</div></li>
@@ -319,7 +317,7 @@
         <table class="table table-sm mb-0">
           <tbody>
             <tr><td><kbd>N</kbd></td><td>New Ticket</td></tr>
-            <tr><td><kbd>I</kbd></td><td>All Tickets</td></tr>
+            <tr><td><kbd>I</kbd></td><td>Tickets</td></tr>
             <tr><td><kbd>D</kbd></td><td>Dashboard</td></tr>
             <tr><td><kbd>R</kbd></td><td>Reports</td></tr>
             <tr><td><kbd>/</kbd></td><td>Focus Search</td></tr>
@@ -337,16 +335,10 @@
 <!-- Public Knowledge Base pages: not logged in, but these need the full-width
      content layout (not the narrow auth-card one below) - a lightweight
      public navbar instead of the full authenticated menu. -->
-<nav class="navbar fixed-top" style="background:var(--nav-bg, #1e2a38); height:56px;" aria-label="Main navigation">
+<nav class="navbar fixed-top" style="background:var(--nav-bg, #16133A); height:56px;" aria-label="Main navigation">
   <div class="container-fluid">
     <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="{{ url_for('kb.kb_index') }}">
-      {% if branding and branding.logo_url %}
-        <img src="{{ branding.logo_url }}" alt="{{ branding.app_name }}" style="max-height:32px; max-width:120px; object-fit:contain;">
-      {% else %}
-        <img src="{{ url_for('static', filename='images/spice-logo.png') }}" alt="SPICE" style="height:28px; width:auto; object-fit:contain;">
-        <span class="d-none d-sm-inline" style="width:1px; height:22px; background:rgba(255,255,255,.25);"></span>
-        <img src="{{ url_for('static', filename='images/brac-logo.png') }}" alt="BRAC" class="d-none d-sm-inline" style="height:22px; width:auto; object-fit:contain;">
-      {% endif %}
+      {{ brand_logos() }}
     </a>
     <a href="{{ url_for('auth.login') }}" class="btn btn-sm btn-outline-light">
       <i class="fas fa-right-to-bracket me-1"></i>Login
@@ -399,6 +391,72 @@ window.APP_URLS = {
 </script>
 <script src="{{ url_for('static', filename='js/app.js') }}"></script>
 {% endif %}
+
+<!-- Page navigation: back / home / top / bottom - on every page, public or signed in -->
+{% set _home_url = url_for('dashboard.main') if current_user.is_authenticated else url_for('auth.login') %}
+<nav class="page-nav" aria-label="Page navigation">
+  <button type="button" class="page-nav-btn" id="pageNavBack" title="Go back" aria-label="Go back">
+    <i class="fas fa-arrow-left"></i>
+  </button>
+  <a href="{{ _home_url }}" class="page-nav-btn" title="{{ 'Dashboard' if current_user.is_authenticated else 'Home' }}" aria-label="Home">
+    <i class="fas fa-house"></i>
+  </a>
+  <button type="button" class="page-nav-btn" id="pageNavTop" title="Scroll to top" aria-label="Scroll to top">
+    <i class="fas fa-arrow-up"></i>
+  </button>
+  <button type="button" class="page-nav-btn" id="pageNavBottom" title="Scroll to bottom" aria-label="Scroll to bottom">
+    <i class="fas fa-arrow-down"></i>
+  </button>
+</nav>
+<style>
+  .page-nav {
+    position: fixed; right: 12px; top: 50%; transform: translateY(-50%); z-index: 1040;
+    display: flex; flex-direction: column; gap: 4px; padding: 5px;
+    background: rgba(255,255,255,.92); border: 1px solid rgba(0,0,0,.08); border-radius: 999px;
+    box-shadow: 0 4px 16px rgba(0,0,0,.12); backdrop-filter: blur(6px);
+  }
+  .page-nav-btn {
+    width: 34px; height: 34px; border-radius: 50%; border: 0; background: transparent;
+    color: #374151; display: flex; align-items: center; justify-content: center;
+    font-size: .85rem; text-decoration: none; cursor: pointer; transition: background .15s, color .15s, opacity .2s;
+  }
+  .page-nav-btn:hover, .page-nav-btn:focus-visible {
+    background: {{ branding.primary_color if branding and branding.primary_color else '#2514BE' }}; color: #fff; outline: none;
+  }
+  .page-nav-btn.is-disabled { opacity: .3; pointer-events: none; }
+  :root[data-bs-theme="dark"] .page-nav { background: rgba(26,26,43,.92); border-color: rgba(255,255,255,.1); }
+  :root[data-bs-theme="dark"] .page-nav-btn { color: #e5e7eb; }
+  @media (max-width: 576px) {
+    .page-nav { right: 6px; padding: 3px; }
+    .page-nav-btn { width: 30px; height: 30px; font-size: .75rem; }
+  }
+  @media print { .page-nav { display: none; } }
+</style>
+<script>
+(function () {
+  var back = document.getElementById('pageNavBack'),
+      top = document.getElementById('pageNavTop'),
+      bottom = document.getElementById('pageNavBottom'),
+      home = '{{ _home_url }}';
+  // Back: browser history when the previous page was on this site, else home.
+  var sameOriginRef = document.referrer && document.referrer.indexOf(location.origin) === 0;
+  back.addEventListener('click', function () {
+    if (history.length > 1 && sameOriginRef) history.back(); else location.href = home;
+  });
+  function docHeight() { return Math.max(document.body.scrollHeight, document.documentElement.scrollHeight); }
+  top.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  bottom.addEventListener('click', function () { window.scrollTo({ top: docHeight(), behavior: 'smooth' }); });
+  function update() {
+    var y = window.scrollY, max = docHeight() - window.innerHeight;
+    top.classList.toggle('is-disabled', y < 40);
+    bottom.classList.toggle('is-disabled', max - y < 40);
+  }
+  window.addEventListener('scroll', update, { passive: true });
+  window.addEventListener('resize', update);
+  window.addEventListener('load', update);
+  update();
+})();
+</script>
 
 {% if not current_user.is_authenticated %}
 <!-- Support Widget (self-service) - for anonymous/public visitors only.

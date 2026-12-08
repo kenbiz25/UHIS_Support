@@ -42,3 +42,125 @@
   {% endif %}
 </div>
 {% endmacro %}
+
+
+{#
+  ── Dashboard system ──────────────────────────────────────────────────────────
+  Editorial dashboard pieces (styles in static/css/app.css, "Dashboard system"):
+    {% from "_macros.html" import dash_header, kpi_strip, section_head, ticket_row %}
+
+  dash_header(title, eyebrow='', subtitle='')  + optional call block for actions
+  kpi_strip(items)  items = list of dicts:
+      value, label        required
+      tone                neutral | brand | progress | info | success | danger | gold
+      note                optional small line under the label
+      href                makes the cell a link (filter shortcuts)
+      hero                dark feature cell (use for the active filter / headline)
+      alert               red number + red top rule (e.g. critical > 0)
+  section_head(title, meta='')
+  ticket_row(t)       one ledger row for a ticket (reporter + institution lists)
+#}
+
+{% macro dash_header(title, eyebrow='', subtitle='') %}
+<header class="dash-head">
+  <div>
+    {% if eyebrow %}<div class="dash-eyebrow">{{ eyebrow }}</div>{% endif %}
+    <h1 class="dash-title">{{ title }}</h1>
+    {% if subtitle %}<p class="dash-sub">{{ subtitle }}</p>{% endif %}
+  </div>
+  {% if caller is defined %}<div class="dash-actions">{{ caller() }}</div>{% endif %}
+</header>
+{% endmacro %}
+
+{% macro kpi_strip(items) %}
+<div class="kpi-strip" style="--kpi-n: {{ items|length }}">
+  {% for k in items %}
+  {% set tag = 'a' if k.href else 'div' %}
+  <{{ tag }} class="kpi-cell{{ ' is-hero' if k.hero }}{{ ' is-alert' if k.alert }}"
+     style="--kpi-tone: var(--tone-{{ k.tone or 'neutral' }})"
+     {% if k.href %}href="{{ k.href }}"{% if k.hero %} aria-current="true"{% endif %}{% endif %}>
+    <div class="kpi-num">{{ k.value }}</div>
+    <div class="kpi-label">{{ k.label }}</div>
+    {% if k.note %}<div class="kpi-note">{{ k.note }}</div>{% endif %}
+  </{{ tag }}>
+  {% endfor %}
+</div>
+{% endmacro %}
+
+{% macro section_head(title, meta='', id='') %}
+<div class="section-head"{% if id %} id="{{ id }}"{% endif %}>
+  <h2>{{ title }}</h2>
+  {% if meta %}<span class="section-meta">{{ meta }}</span>{% endif %}
+</div>
+{% endmacro %}
+
+{% macro ticket_row(t) %}
+{% set STATUS_TONE = {'Open':'danger','Reopened':'danger','In Progress':'progress','Pending':'info','Resolved':'success','Closed':'neutral'} %}
+{% set steps = ['Open','In Progress','Pending','Resolved'] %}
+{% set cur = t.current_status %}
+{% set reached = 4 if cur in ('Resolved','Closed') else (steps.index(cur) + 1 if cur in steps else 1) %}
+{% set tone = STATUS_TONE.get(cur, 'neutral') %}
+<a class="ticket-row" href="{{ url_for('tickets.detail', ticket_id=t.id) }}">
+  <div class="ticket-main">
+    <div class="ticket-meta-top">
+      <span class="ticket-ref">{{ t.sl_no or '#' ~ t.id }}</span>
+      <span class="ticket-flag" style="--tone: var(--tone-{{ 'danger' if t.priority in ('Critical','Urgent') else 'progress' if t.priority == 'High' else 'neutral' }})">{{ t.priority }}</span>
+      {% if t.escalation_level > 0 %}<span class="ticket-flag" style="--tone: var(--tone-danger)">Escalated L{{ t.escalation_level }}</span>{% endif %}
+    </div>
+    <h3 class="ticket-title">{{ t.issue_type or 'General Issue' }}</h3>
+    {% if t.problem_details %}
+    <p class="ticket-desc">{{ t.problem_details[:140] ~ '…' if t.problem_details|length > 140 else t.problem_details }}</p>
+    {% endif %}
+    <div class="ticket-facts">
+      {% if t.district %}<span>{{ t.district }}</span>{% endif %}
+      <span>{{ t.created_at.strftime('%d %b %Y') }}</span>
+      {% if t.ticket_comments|length > 0 %}<span>{{ t.ticket_comments|length }} comment{{ 's' if t.ticket_comments|length != 1 }}</span>{% endif %}
+    </div>
+  </div>
+  <div class="ticket-side">
+    <div class="ticket-status" style="--tone: var(--tone-{{ tone }})">{{ cur }}</div>
+    <ol class="ticket-steps" style="--tone: var(--tone-{{ tone }})" aria-label="Progress: {{ cur }}">
+      {% for s in steps %}<li class="{{ 'done' if loop.index <= reached }}{{ ' now' if s == cur }}"><span>{{ s }}</span></li>{% endfor %}
+    </ol>
+    {% if t.solved_status %}
+    <div class="ticket-resolved">Resolved by {{ t.solved_by or 'Support' }}{% if t.solved_date %} · {{ t.solved_date.strftime('%d %b') }}{% endif %}</div>
+    {% endif %}
+  </div>
+  <span class="ticket-go" aria-hidden="true"><i class="fas fa-arrow-right"></i></span>
+</a>
+{% endmacro %}
+
+
+{#
+  period_filter(days, label='Period')  — segmented time-window filter (?days=N, 0 = all time).
+      Keeps every other query-string argument so it combines with other filters.
+  analytics_tabs(active)               — local navigation between the analytics dashboards:
+      'analytics' | 'reports' | 'csat'
+  jump_nav(items)                      — "On this page" links; items = [(section_id, label), ...]
+#}
+{% macro period_filter(days, options=(0, 7, 30, 90, 180, 365), label='Period') %}
+<nav class="period-filter" aria-label="{{ label }}">
+  <span class="period-filter-label">{{ label }}</span>
+  {% for d in options %}
+  {% set args = dict(request.args) %}{% set _ = args.update({'days': d}) %}
+  <a href="?{{ args|urlencode }}" class="{{ 'is-active' if days == d }}"{% if days == d %} aria-current="true"{% endif %}>{{ 'All time' if d == 0 else d ~ 'd' }}</a>
+  {% endfor %}
+</nav>
+{% endmacro %}
+
+{% macro analytics_tabs(active) %}
+<nav class="dash-tabs" aria-label="Analytics dashboards">
+  {% for key, endpoint, label in [('analytics','dashboard.analytics','Analytics'),
+                                  ('reports','dashboard.reports','Reports'),
+                                  ('csat','nudges.csat_dashboard','Satisfaction (CSAT)')] %}
+  <a href="{{ url_for(endpoint) }}" class="{{ 'is-active' if active == key }}"{% if active == key %} aria-current="page"{% endif %}>{{ label }}</a>
+  {% endfor %}
+</nav>
+{% endmacro %}
+
+{% macro jump_nav(items) %}
+<nav class="jump-nav" aria-label="On this page">
+  <span class="jump-nav-label">On this page</span>
+  {% for id, label in items %}<a href="#{{ id }}">{{ label }}</a>{% endfor %}
+</nav>
+{% endmacro %}

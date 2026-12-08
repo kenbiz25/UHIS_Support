@@ -2,74 +2,40 @@
 {% block title %}Super Admin — Global Overview{% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
-  <div>
-    <h4 class="fw-bold mb-0"><i class="fas fa-globe text-primary me-2"></i>Global Overview</h4>
-    <p class="text-muted small mb-0">Full visibility across all districts and teams</p>
-  </div>
-  <div class="d-flex gap-2">
-    <a href="{{ url_for('dashboard.reports') }}" class="btn btn-outline-secondary btn-sm">
-      <i class="fas fa-chart-bar me-1"></i>Reports
-    </a>
-    <a href="{{ url_for('tickets.export_csv') }}" class="btn btn-outline-success btn-sm">
-      <i class="fas fa-file-csv me-1"></i>Export All
-    </a>
-    <a href="{{ url_for('tickets.create') }}" class="btn btn-primary btn-sm">
-      <i class="fas fa-plus me-1"></i>New Ticket
-    </a>
-  </div>
-</div>
+<div class="dash">
+{% from "_macros.html" import dash_header, kpi_strip, section_head, jump_nav %}
+{% call dash_header('Global Overview', eyebrow='Super admin · All districts', subtitle='Full visibility across every district and team.') %}
+  <a href="{{ url_for('dashboard.reports') }}" class="btn btn-outline-secondary btn-sm">
+    <i class="fas fa-chart-bar me-1"></i>Reports
+  </a>
+  <a href="{{ url_for('tickets.export_csv') }}" class="btn btn-outline-success btn-sm">
+    <i class="fas fa-file-csv me-1"></i>Export All
+  </a>
+  <a href="{{ url_for('tickets.create') }}" class="btn btn-primary btn-sm">
+    <i class="fas fa-plus me-1"></i>New Ticket
+  </a>
+{% endcall %}
 
-<!-- Key metrics -->
-<div class="row g-3 mb-4">
-  {% set metrics = [
-    ('total',       stats.total,       'Total Tickets',    'primary',   'ticket-alt'),
-    ('open',        stats.open,        'Open',             'danger',    'folder-open'),
-    ('in_progress', stats.in_progress, 'In Progress',      'warning',   'spinner'),
-    ('resolved',    stats.resolved,    'Resolved',         'success',   'check-circle'),
-    ('critical',    stats.critical,    'Critical',         'danger',    'fire'),
-    ('escalated',   stats.escalated,   'Escalated',        'orange',    'arrow-up'),
-    ('unassigned',  stats.unassigned,  'Unassigned',       'secondary', 'user-slash'),
-    ('rate',        resolution_rate,   'Resolution Rate %','teal',      'chart-line'),
-  ] %}
-  {# Extra metrics row #}
-  <div class="col-12 mb-2 mt-3">
-    <div class="row g-3">
-      <div class="col-6 col-md-3 col-xl">
-        <div class="card border-0 shadow-sm rounded-3 text-center p-3 h-100">
-          <div class="fs-4 fw-bold text-warning">
-            {% if csat_avg %}{{ csat_avg }}★{% else %}—{% endif %}
-          </div>
-          <div class="text-muted small">CSAT Score</div>
-        </div>
-      </div>
-      <div class="col-6 col-md-3 col-xl">
-        <div class="card border-0 shadow-sm rounded-3 text-center p-3 h-100 {{ 'border-top border-3 border-danger' if sla_breached_count > 0 else '' }}">
-          <div class="fs-4 fw-bold {{ 'text-danger' if sla_breached_count > 0 else 'text-muted' }}">
-            {{ sla_breached_count }}
-          </div>
-          <div class="text-muted small">SLA Breached</div>
-        </div>
-      </div>
-    </div>
-  </div>
-  {% for key, val, label, color, icon in metrics %}
-  <div class="col-6 col-md-3 col-xl">
-    <div class="card border-0 shadow-sm rounded-3 h-100 {{ 'border-top border-3 border-danger' if key in ('critical','escalated') and val > 0 else '' }}">
-      <div class="card-body d-flex align-items-center gap-3 p-3">
-        <div class="metric-icon bg-{{ color }} bg-opacity-10 text-{{ color }}">
-          <i class="fas fa-{{ icon }}"></i>
-        </div>
-        <div>
-          <div class="fw-bold fs-4 lh-1">{{ val }}{{ '%' if key == 'rate' else '' }}</div>
-          <div class="text-muted" style="font-size:.72rem;">{{ label }}</div>
-        </div>
-      </div>
-    </div>
-  </div>
-  {% endfor %}
-</div>
+{{ jump_nav([('sa-overview','Overview'), ('sa-quality','Service quality'), ('sa-where','Districts & team'), ('sa-attention','Needs attention'), ('sa-tickets','All tickets')]) }}
+{{ section_head('Overview', meta='All tickets to date', id='sa-overview') }}
+{{ kpi_strip([
+  {'value': stats.total,       'label': 'All tickets',   'tone': 'gold', 'hero': True},
+  {'value': stats.open,        'label': 'Open',        'tone': 'danger'},
+  {'value': stats.in_progress, 'label': 'In progress', 'tone': 'progress'},
+  {'value': stats.resolved,    'label': 'Resolved',    'tone': 'success'},
+  {'value': stats.critical,    'label': 'Critical',    'tone': 'danger',   'alert': stats.critical > 0},
+  {'value': stats.escalated,   'label': 'Escalated',   'tone': 'progress', 'alert': stats.escalated > 0},
+]) }}
 
+{{ section_head('Service quality', id='sa-quality') }}
+{{ kpi_strip([
+  {'value': stats.unassigned,      'label': 'Unassigned',      'tone': 'neutral'},
+  {'value': resolution_rate ~ '%', 'label': 'Resolution rate', 'tone': 'brand'},
+  {'value': (csat_avg ~ '★') if csat_avg else '–', 'label': 'CSAT score', 'tone': 'gold'},
+  {'value': sla_breached_count,    'label': 'SLA breached',    'tone': 'danger', 'alert': sla_breached_count > 0},
+]) }}
+
+{{ section_head('Districts & team', meta='Where tickets come from and who is working them', id='sa-where') }}
 <div class="row g-4 mb-4">
   <!-- District breakdown -->
   <div class="col-lg-5">
@@ -150,7 +116,7 @@
                   <div class="progress flex-grow-1" style="height:5px;">
                     <div class="progress-bar bg-success" style="width:{{ rate }}%;"></div>
                   </div>
-                  <small class="text-muted" style="font-size:.65rem;">{{ rate }}%</small>
+                  <small class="text-muted" style="font-size:.7rem;">{{ rate }}%</small>
                 </div>
               </td>
             </tr>
@@ -180,7 +146,7 @@
             — {{ h.action }}
           </div>
           {% if h.old_value and h.new_value %}
-          <div style="font-size:.72rem;color:#9ca3af;">
+          <div style="font-size:.7rem;color:#9ca3af;">
             {{ h.old_value }} &rarr; {{ h.new_value }}
           </div>
           {% endif %}
@@ -197,10 +163,11 @@
   </div>
 </div>
 
+{{ section_head('Needs attention', meta='Escalated tickets', id='sa-attention') }}
 <!-- Escalated tickets -->
 {% if escalated %}
 <div class="card border-0 shadow-sm rounded-3 border-danger mb-4" style="border-left: 4px solid #dc3545 !important;">
-  <div class="card-header bg-danger text-white py-2 px-4 fw-semibold">
+  <div class="card-header is-hero py-2 px-4">
     <i class="fas fa-exclamation-triangle me-2"></i>Escalated Tickets — Requires Attention ({{ escalated|length }})
   </div>
   <div class="table-responsive">
@@ -220,7 +187,7 @@
         {% for t in escalated %}
         <tr>
           <td class="ps-4 fw-bold text-danger small">{{ t.sl_no or '#'~t.id }}</td>
-          <td class="small">{{ t.district }}</td>
+          <td class="small">{{ t.district or '—' }}</td>
           <td class="small text-truncate" style="max-width:180px;">{{ t.issue_type }}</td>
           <td><span class="badge bg-{{ t.priority_badge() }}">{{ t.priority }}</span></td>
           <td><span class="badge bg-{{ t.status_badge() }}">{{ t.current_status }}</span></td>
@@ -237,6 +204,7 @@
 </div>
 {% endif %}
 
+{{ section_head('All tickets', meta='Search and filter every ticket', id='sa-tickets') }}
 <!-- All tickets -->
 <div class="card border-0 shadow-sm rounded-3">
   <div class="card-header bg-white py-3 px-4 border-bottom">
@@ -307,7 +275,7 @@
 <style>
 .metric-icon {
   width: 44px; height: 44px; border-radius: 10px; flex-shrink: 0;
-  display: flex; align-items: center; justify-content: center; font-size: 1.1rem;
+  display: flex; align-items: center; justify-content: center; font-size: 1.125rem;
 }
 .bg-orange { background-color: rgba(253,126,20,.1) !important; }
 .text-orange { color: #fd7e14 !important; }
@@ -316,4 +284,5 @@
 .bg-purple { background-color: rgba(111,66,193,.1) !important; }
 .text-purple { color: #6f42c1 !important; }
 </style>
+</div>{# /dash #}
 {% endblock %}

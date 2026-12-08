@@ -628,7 +628,7 @@ def branding():
         settings.logo_url = request.form.get("logo_url", "").strip() or None
         settings.favicon_url = request.form.get("favicon_url", "").strip() or None
         settings.primary_color = request.form.get("primary_color", "#2514BE").strip()
-        settings.nav_bg = request.form.get("nav_bg", "#1e2a38").strip()
+        settings.nav_bg = request.form.get("nav_bg", "#16133A").strip()
         settings.support_email = request.form.get("support_email", "").strip() or None
         from datetime import datetime
         settings.updated_at = datetime.utcnow()

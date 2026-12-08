@@ -5,6 +5,9 @@ from datetime import datetime, timedelta
 
 from models import db, Ticket, User, Role, Notification, CSATRating, TicketHistory, SavedView, Tag, CallLog, IssueCategory, AdminLevel1
 
+# Period choices offered by dashboard filters (0 = all time)
+PERIOD_OPTIONS = (0, 7, 30, 90, 180, 365)
+
 dashboard = Blueprint("dashboard", __name__)
 
 # Cadre hierarchy — higher number = higher authority
@@ -586,45 +589,62 @@ def reports():
         flash("Access denied.", "danger")
         return redirect(url_for("dashboard.main"))
 
-    status_data   = db.session.query(Ticket.current_status, func.count(Ticket.id)).group_by(Ticket.current_status).all()
-    priority_data = db.session.query(Ticket.priority, func.count(Ticket.id)).group_by(Ticket.priority).all()
-    district_data = (db.session.query(Ticket.district, func.count(Ticket.id))
+    # Period filter - every figure on the page is scoped to tickets created in
+    # the chosen window (days=0 = all time), CSAT to ratings submitted in it.
+    days = request.args.get("days", 0, type=int)
+    if days not in PERIOD_OPTIONS:
+        days = 0
+    since = datetime.utcnow() - timedelta(days=days) if days else None
+
+    def scoped(q):
+        return q.filter(Ticket.created_at >= since) if since else q
+
+    TQ = scoped(Ticket.query)
+
+    status_data   = scoped(db.session.query(Ticket.current_status, func.count(Ticket.id))).group_by(Ticket.current_status).all()
+    priority_data = scoped(db.session.query(Ticket.priority, func.count(Ticket.id))).group_by(Ticket.priority).all()
+    district_data = (scoped(db.session.query(Ticket.district, func.count(Ticket.id)))
                      .group_by(Ticket.district)
                      .filter(Ticket.district.isnot(None), Ticket.district != "")
                      .order_by(func.count(Ticket.id).desc()).limit(10).all())
     # Division-level breakdown via the structured admin1_id FK - catches tickets
     # from channels that only capture Division (AI Assistant widget, WhatsApp
     # bot intake), which never populate the legacy district string above.
-    division_data = (db.session.query(AdminLevel1.name, func.count(Ticket.id))
-                     .join(Ticket, Ticket.admin1_id == AdminLevel1.id)
+    division_data = (scoped(db.session.query(AdminLevel1.name, func.count(Ticket.id))
+                     .join(Ticket, Ticket.admin1_id == AdminLevel1.id))
                      .group_by(AdminLevel1.name)
                      .order_by(func.count(Ticket.id).desc()).all())
-    platform_data = (db.session.query(Ticket.spice_platform, func.count(Ticket.id))
+    platform_data = (scoped(db.session.query(Ticket.spice_platform, func.count(Ticket.id)))
                      .group_by(Ticket.spice_platform)
                      .filter(Ticket.spice_platform.isnot(None), Ticket.spice_platform != "").all())
-    issue_type_data = (db.session.query(Ticket.issue_type, func.count(Ticket.id))
+    issue_type_data = (scoped(db.session.query(Ticket.issue_type, func.count(Ticket.id)))
                        .group_by(Ticket.issue_type)
                        .filter(Ticket.issue_type.isnot(None), Ticket.issue_type != "")
                        .order_by(func.count(Ticket.id).desc()).all())
 
-    total    = Ticket.query.count()
-    resolved = Ticket.query.filter_by(solved_status=True).count()
+    total    = TQ.count()
+    resolved = TQ.filter_by(solved_status=True).count()
 
     # CSAT average
-    csat_avg = db.session.query(func.avg(CSATRating.rating)).filter(CSATRating.rating.isnot(None)).scalar()
-    csat_count = CSATRating.query.filter(CSATRating.rating.isnot(None)).count()
+    csat_q = CSATRating.query.filter(CSATRating.rating.isnot(None))
+    csat_avg_q = db.session.query(func.avg(CSATRating.rating)).filter(CSATRating.rating.isnot(None))
+    if since:
+        csat_q = csat_q.filter(CSATRating.submitted_at >= since)
+        csat_avg_q = csat_avg_q.filter(CSATRating.submitted_at >= since)
+    csat_avg = csat_avg_q.scalar()
+    csat_count = csat_q.count()
 
     # SLA compliance: tickets resolved before due_date
-    sla_compliant = Ticket.query.filter(
+    sla_compliant = TQ.filter(
         Ticket.solved_status == True,
         Ticket.due_date.isnot(None),
         Ticket.solved_date <= Ticket.due_date,
     ).count()
-    sla_eligible = Ticket.query.filter(Ticket.solved_status == True, Ticket.due_date.isnot(None)).count()
+    sla_eligible = TQ.filter(Ticket.solved_status == True, Ticket.due_date.isnot(None)).count()
     sla_rate = round(sla_compliant / sla_eligible * 100, 1) if sla_eligible else None
 
     # Avg resolution time (hours)
-    resolved_with_dates = Ticket.query.filter(
+    resolved_with_dates = TQ.filter(
         Ticket.solved_status == True,
         Ticket.solved_date.isnot(None),
     ).all()
@@ -637,7 +657,7 @@ def reports():
         avg_res_hours = None
 
     # Avg first response time (hours)
-    with_response = Ticket.query.filter(Ticket.first_response_at.isnot(None)).all()
+    with_response = TQ.filter(Ticket.first_response_at.isnot(None)).all()
     if with_response:
         avg_resp_hours = sum(
             (t.first_response_at - t.created_at).total_seconds() / 3600
@@ -653,33 +673,33 @@ def reports():
         {
             "level": "L1 — First Level",
             "owner": "First-Level Support",
-            "total":    Ticket.query.filter(Ticket.escalation_level == 0).count(),
-            "resolved": Ticket.query.filter(Ticket.escalation_level == 0, Ticket.solved_status == True).count(),
-            "color": "#10b981",  # green
+            "total":    TQ.filter(Ticket.escalation_level == 0).count(),
+            "resolved": TQ.filter(Ticket.escalation_level == 0, Ticket.solved_status == True).count(),
+            "color": "#6165DE",  # periwinkle (house 400)
             "bg": "success",
         },
         {
             "level": "L2 — Technical Support",
             "owner": "Technical Support Engineers",
-            "total":    Ticket.query.filter(Ticket.escalation_level == 1).count(),
-            "resolved": Ticket.query.filter(Ticket.escalation_level == 1, Ticket.solved_status == True).count(),
-            "color": "#3b82f6",  # blue
+            "total":    TQ.filter(Ticket.escalation_level == 1).count(),
+            "resolved": TQ.filter(Ticket.escalation_level == 1, Ticket.solved_status == True).count(),
+            "color": "#2514BE",  # navy (house)
             "bg": "primary",
         },
         {
             "level": "L3 — Expert Level Support",
             "owner": "SPICE / Platform Experts",
-            "total":    Ticket.query.filter(Ticket.escalation_level == 2).count(),
-            "resolved": Ticket.query.filter(Ticket.escalation_level == 2, Ticket.solved_status == True).count(),
-            "color": "#f59e0b",  # amber
+            "total":    TQ.filter(Ticket.escalation_level == 2).count(),
+            "resolved": TQ.filter(Ticket.escalation_level == 2, Ticket.solved_status == True).count(),
+            "color": "#C35721",  # burnt orange
             "bg": "warning",
         },
         {
             "level": "L4 — Internal (Executive)",
             "owner": "Internal Senior Leadership",
-            "total":    Ticket.query.filter(Ticket.escalation_level >= 3).count(),
-            "resolved": Ticket.query.filter(Ticket.escalation_level >= 3, Ticket.solved_status == True).count(),
-            "color": "#ef4444",  # red
+            "total":    TQ.filter(Ticket.escalation_level >= 3).count(),
+            "resolved": TQ.filter(Ticket.escalation_level >= 3, Ticket.solved_status == True).count(),
+            "color": "#A8383A",  # brick
             "bg": "danger",
         },
     ]
@@ -699,6 +719,7 @@ def reports():
         avg_resp_hours=round(avg_resp_hours, 1) if avg_resp_hours else None,
         pyramid=pyramid,
         pyramid_max=pyramid_max,
+        days=days, period_options=PERIOD_OPTIONS,
     )
 
 

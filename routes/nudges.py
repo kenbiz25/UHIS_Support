@@ -151,8 +151,18 @@ def csat_dashboard():
         flash('Access denied.', 'danger')
         return redirect(url_for('dashboard.index'))
 
-    submitted = CSATRating.query.filter(CSATRating.submitted_at.isnot(None)).all()
-    total_created = CSATRating.query.count()
+    # Period filter (days=0 = all time): ratings requested / submitted in the window
+    days = request.args.get('days', 0, type=int)
+    if days not in (0, 7, 30, 90, 180, 365):
+        days = 0
+    since = datetime.utcnow() - timedelta(days=days) if days else None
+    sub_q = CSATRating.query.filter(CSATRating.submitted_at.isnot(None))
+    req_q = CSATRating.query
+    if since:
+        sub_q = sub_q.filter(CSATRating.submitted_at >= since)
+        req_q = req_q.filter(CSATRating.created_at >= since)
+    submitted = sub_q.all()
+    total_created = req_q.count()
     total_submitted = len(submitted)
 
     # Average score
@@ -202,8 +212,7 @@ def csat_dashboard():
 
     # Recent 20 submitted ratings
     recent_ratings = (
-        CSATRating.query
-        .filter(CSATRating.submitted_at.isnot(None))
+        sub_q
         .order_by(CSATRating.submitted_at.desc())
         .limit(20)
         .all()
@@ -213,7 +222,8 @@ def csat_dashboard():
     today = date_type.today()
     trend_labels = []
     trend_scores = []
-    for i in range(29, -1, -1):
+    trend_days = min(days or 30, 90)   # daily points stay readable up to 90
+    for i in range(trend_days - 1, -1, -1):
         day = today - timedelta(days=i)
         trend_labels.append(day.strftime('%d %b'))
         day_ratings = [r.rating for r in submitted
@@ -222,6 +232,7 @@ def csat_dashboard():
 
     return render_template(
         'admin/csat_dashboard.html',
+        days=days, trend_days=trend_days,
         avg_score=avg_score,
         score_counts=score_counts,
         total_ratings=total_submitted,

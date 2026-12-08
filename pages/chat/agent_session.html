@@ -44,8 +44,8 @@
         <div class="d-flex {{ 'justify-content-end' if m.sender_type == 'agent' else 'justify-content-start' }}"
              data-id="{{ m.id }}">
           <div style="max-width:75%;">
-            <div style="padding:10px 14px;border-radius:14px;font-size:.88rem;line-height:1.5;
-                        background:{{ '#2563eb' if m.sender_type == 'agent' else '#f1f5f9' }};
+            <div style="padding:10px 14px;border-radius:14px;font-size:.85rem;line-height:1.5;
+                        background:{{ '#2514BE' if m.sender_type == 'agent' else '#f1f5f9' }};
                         color:{{ '#fff' if m.sender_type == 'agent' else '#1e293b' }};">
               {{ m.body }}
             </div>
@@ -130,7 +130,7 @@ async function poll() {
       div.className = 'd-flex justify-content-start';
       div.dataset.id = m.id;
       div.innerHTML = `<div style="max-width:75%;">
-        <div style="padding:10px 14px;border-radius:14px;font-size:.88rem;background:#f1f5f9;color:#1e293b;">${m.body}</div>
+        <div style="padding:10px 14px;border-radius:14px;font-size:.85rem;background:#f1f5f9;color:#1e293b;">${m.body}</div>
         <div style="font-size:.7rem;color:#9ca3af;margin-top:3px;">${m.sender_name} · ${m.time}</div>
       </div>`;
       body.appendChild(div);

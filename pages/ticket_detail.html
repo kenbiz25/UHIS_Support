@@ -2,6 +2,7 @@
 {% block title %}{{ ticket.sl_no }} — Ticket Detail{% endblock %}
 
 {% block content %}
+<div class="dash ticket-page">
 {% if lock_warning %}
 <div class="alert alert-warning d-flex align-items-center gap-2 mb-3" role="alert">
   <i class="fas fa-exclamation-triangle"></i>
@@ -31,42 +32,36 @@
 {% endif %}
 
 <!-- Header -->
-<div class="d-flex justify-content-between align-items-start mb-4 flex-wrap gap-2">
+{% set status_tone = {'Open':'danger','Reopened':'danger','In Progress':'progress','Pending':'info','Resolved':'success','Closed':'neutral'}.get(ticket.current_status, 'neutral') %}
+<header class="dash-head ticket-head">
   <div>
-    <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
-      <h4 class="fw-bold mb-0">{{ ticket.sl_no or 'Ticket #' ~ ticket.id }}</h4>
-      <span class="badge bg-{{ ticket.status_badge() }} fs-6">{{ ticket.current_status }}</span>
-      <span class="badge bg-{{ ticket.priority_badge() }} fs-6">{{ ticket.priority }}</span>
-      <span class="badge {{ 'bg-danger' if ticket.escalation_level > 0 else 'bg-secondary' }} fs-6" title="Required agent tier">
-        {% if ticket.escalation_level > 0 %}<i class="fas fa-arrow-up me-1"></i>Escalated {% endif %}{{ ticket.level_label() }}
+    <div class="dash-eyebrow">Ticket{{ ' · ' ~ ticket.issue_type if ticket.issue_type }}</div>
+    <h1 class="dash-title">{{ ticket.sl_no or 'Ticket #' ~ ticket.id }}</h1>
+    <div class="ticket-head-flags">
+      <span class="ticket-status" style="--tone: var(--tone-{{ status_tone }})">{{ ticket.current_status }}</span>
+      <span class="ticket-flag" style="--tone: var(--tone-{{ 'danger' if ticket.priority in ('Critical','Urgent') else 'progress' if ticket.priority == 'High' else 'info' if ticket.priority == 'Medium' else 'neutral' }})">{{ ticket.priority }} priority</span>
+      <span class="ticket-flag" style="--tone: var(--tone-{{ 'danger' if ticket.escalation_level > 0 else 'neutral' }})" title="Required agent tier">
+        {% if ticket.escalation_level > 0 %}Escalated {% endif %}{{ ticket.level_label() }}
       </span>
-      {% if ticket.solved_status %}
-        <span class="badge bg-success fs-6"><i class="fas fa-check me-1"></i>Resolved</span>
+      {% if ticket.solved_status %}<span class="ticket-flag" style="--tone: var(--tone-success)">Resolved</span>{% endif %}
+      {% set sla_s = ticket.sla_status() if ticket.due_date and ticket.current_status not in ('Resolved', 'Closed') else none %}
+      {% if sla_s %}
+      <span class="ticket-flag" style="--tone: var(--tone-{{ 'danger' if sla_s == 'breached' else 'progress' if sla_s == 'warning' else 'success' }})">
+        SLA {{ ticket.sla_remaining_str() }}
+      </span>
       {% endif %}
     </div>
-    <p class="text-muted small mb-0">
-      Submitted by <strong>{{ ticket.issue_reporter_name }}</strong>
-      ({{ ticket.issue_reported_by_role }}) &mdash; {{ ticket.created_at.strftime('%B %d, %Y at %H:%M') if ticket.created_at }}
+    <p class="dash-sub">
+      Reported by <strong>{{ ticket.issue_reporter_name }}</strong>
+      ({{ ticket.issue_reported_by_role }}) &middot; {{ ticket.created_at.strftime('%d %B %Y, %H:%M') if ticket.created_at }}
     </p>
-    <!-- Tags -->
     {% if ticket.tags.all() %}
-    <div class="mt-2 d-flex flex-wrap gap-1">
-      {% for tag in ticket.tags %}
-      <span class="badge bg-{{ tag.color }}"><i class="fas fa-tag me-1"></i>{{ tag.name }}</span>
-      {% endfor %}
-    </div>
-    {% endif %}
-    <!-- SLA badge -->
-    {% if ticket.due_date and ticket.current_status not in ('Resolved', 'Closed') %}
-    {% set sla_s = ticket.sla_status() %}
-    <div class="mt-2">
-      <span class="badge bg-{{ 'danger' if sla_s == 'breached' else 'warning' if sla_s == 'warning' else 'success' }}">
-        <i class="fas fa-clock me-1"></i>SLA: {{ ticket.sla_remaining_str() }}
-      </span>
+    <div class="mt-2 d-flex flex-wrap align-items-center gap-1">
+      {% for tag in ticket.tags %}<span class="tag-chip" style="--tone: var(--bs-{{ tag.color }})">{{ tag.name }}</span>{% endfor %}
     </div>
     {% endif %}
   </div>
-  <div class="d-flex gap-2 flex-wrap">
+  <div class="dash-actions">
     <a href="{{ url_for('dashboard.main') }}" class="btn btn-outline-secondary btn-sm">
       <i class="fas fa-arrow-left me-1"></i>Back
     </a>
@@ -93,7 +88,7 @@
     </form>
     {% endif %}
   </div>
-</div>
+</header>
 
 <!-- Duplicate modal -->
 <div class="modal fade" id="duplicateModal" tabindex="-1">
@@ -312,9 +307,9 @@
               <div class="d-flex align-items-center gap-2 mb-1">
                 <div class="comment-avatar">{{ c.author.full_name[0]|upper }}</div>
                 <strong class="small">{{ c.author.full_name }}</strong>
-                <span class="badge bg-secondary" style="font-size:.68rem;">{{ c.author.role.value }}</span>
+                <span class="badge bg-secondary" style="font-size:.7rem;">{{ c.author.role.value }}</span>
                 {% if c.is_internal %}
-                  <span class="badge bg-warning text-dark" style="font-size:.68rem;">Internal Note</span>
+                  <span class="badge bg-warning text-dark" style="font-size:.7rem;">Internal Note</span>
                 {% endif %}
                 <small class="text-muted ms-auto">{{ c.created_at.strftime('%b %d, %Y %H:%M') }}</small>
               </div>
@@ -583,7 +578,7 @@
                   <td class="small">{{ c.agent.full_name }}</td>
                   <td class="small">
                     {{ c.caller_name or '—' }}
-                    {% if c.caller_phone %}<div class="text-muted" style="font-size:.72rem;">{{ c.caller_phone }}</div>{% endif %}
+                    {% if c.caller_phone %}<div class="text-muted" style="font-size:.7rem;">{{ c.caller_phone }}</div>{% endif %}
                   </td>
                   <td><span class="badge bg-{{ 'info' if c.direction == 'inbound' else 'secondary' }} text-dark">{{ c.direction }}</span></td>
                   <td class="small">{{ c.duration_minutes }}m</td>
@@ -657,22 +652,11 @@
       </div>
       <div class="card-body p-4">
         {% set steps = ['Open', 'In Progress', 'Pending', 'Resolved', 'Closed'] %}
-        {% set step_icons = {'Open':'folder-open','In Progress':'spinner','Pending':'clock','Resolved':'check-circle','Closed':'lock'} %}
         {% set current_idx = steps.index(ticket.current_status) if ticket.current_status in steps else 0 %}
-        <div class="progress-steps">
-          {% for step in steps %}
-          {% set i = loop.index0 %}
-          <div class="progress-step {{ 'done' if i < current_idx else 'current' if i == current_idx else 'pending' }}">
-            <div class="step-circle">
-              <i class="fas fa-{{ step_icons[step] }}"></i>
-            </div>
-            <div class="step-label small">{{ step }}</div>
-          </div>
-          {% if not loop.last %}
-          <div class="step-connector {{ 'active' if i < current_idx else '' }}"></div>
-          {% endif %}
-          {% endfor %}
-        </div>
+        <div class="ticket-status mb-3" style="--tone: var(--tone-{{ status_tone }})">{{ ticket.current_status }}</div>
+        <ol class="ticket-steps ticket-steps-lg" style="--tone: var(--tone-{{ status_tone }})" aria-label="Progress: {{ ticket.current_status }}">
+          {% for step in steps %}<li class="{{ 'done' if loop.index0 <= current_idx }}{{ ' now' if loop.index0 == current_idx }}"><span>{{ step }}</span></li>{% endfor %}
+        </ol>
       </div>
     </div>
 
@@ -690,7 +674,7 @@
               <input class="form-check-input" type="checkbox" name="tag_ids" value="{{ tag.id }}"
                      id="tag_{{ tag.id }}" {% if tag.id in ticket_tag_ids %}checked{% endif %}>
               <label class="form-check-label" for="tag_{{ tag.id }}">
-                <span class="badge bg-{{ tag.color }}">{{ tag.name }}</span>
+                <span class="tag-chip" style="--tone: var(--bs-{{ tag.color }})">{{ tag.name }}</span>
               </label>
             </div>
             {% endfor %}
@@ -706,9 +690,9 @@
     <!-- Update form (admins/agents only) -->
     {% if can_update %}
     <div class="card border-0 shadow-sm rounded-3 sticky-top" style="top:72px;">
-      <div class="card-header bg-primary text-white py-2 px-4 fw-semibold d-flex justify-content-between align-items-center">
-        <span><i class="fas fa-edit me-2"></i>Update Ticket</span>
-        <span class="badge bg-light text-primary">Tier {{ ticket.level_label() }}</span>
+      <div class="card-header is-hero d-flex justify-content-between align-items-center">
+        <span>Update Ticket</span>
+        <span class="hero-chip">Tier {{ ticket.level_label() }}</span>
       </div>
       <div class="card-body p-4">
         {% if ticket.escalation_level < 3 %}
@@ -795,10 +779,10 @@
 .internal-note { background: #fffbeb; border: 1px solid #fef3c7; }
 .comment-avatar {
   width: 32px; height: 32px; border-radius: 50%;
-  background: #2563eb; color: #fff; font-weight: 700; font-size: .85rem;
+  background: #2514BE; color: #fff; font-weight: 700; font-size: .85rem;
   display: flex; align-items: center; justify-content: center; flex-shrink: 0;
 }
-.comment-body { margin-left: 40px; font-size: .9rem; line-height: 1.6; color: #374151; }
+.comment-body { margin-left: 40px; font-size: .85rem; line-height: 1.6; color: #374151; }
 
 /* Timeline */
 .timeline { display: flex; flex-direction: column; gap: 0; }
@@ -813,31 +797,9 @@
 }
 .timeline-content { flex: 1; }
 
-/* Progress steps */
-.progress-steps {
-  display: flex; align-items: center; justify-content: space-between; gap: 0;
-}
-.progress-step { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 0; }
-.step-circle {
-  width: 36px; height: 36px; border-radius: 50%; border: 2px solid #e5e7eb;
-  display: flex; align-items: center; justify-content: center;
-  font-size: .85rem; color: #9ca3af; background: #fff;
-  transition: all .3s;
-}
-.progress-step.done .step-circle { background: #22c55e; border-color: #22c55e; color: #fff; }
-.progress-step.current .step-circle { background: #2563eb; border-color: #2563eb; color: #fff; box-shadow: 0 0 0 4px rgba(37,99,235,.2); }
-.step-label { font-size: .65rem; color: #9ca3af; font-weight: 500; white-space: nowrap; }
-.progress-step.done .step-label, .progress-step.current .step-label { color: #374151; font-weight: 600; }
-.step-connector { flex: 1; height: 2px; background: #e5e7eb; min-width: 10px; }
-.step-connector.active { background: #22c55e; }
-
-/* Progress tracker on phones — shrink so all 5 steps fit without horizontal overflow */
-@media (max-width: 767.98px) {
-  .step-circle { width: 26px; height: 26px; font-size: .65rem; }
-  .step-label { font-size: .55rem; white-space: normal; text-align: center; max-width: 48px; }
-  .step-connector { min-width: 4px; }
-}
 </style>
+</div>{# /dash #}
+{% endblock %}
 
 {% block extra_scripts %}
 <script>
@@ -916,5 +878,4 @@ async function translateDesc() {
   } catch(e) { console.error(e); }
 }
 </script>
-{% endblock %}
 {% endblock %}

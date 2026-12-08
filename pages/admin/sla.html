@@ -2,12 +2,12 @@
 {% block title %}HMIS ITSM Escalation Matrix{% endblock %}
 
 {% block extra_styles %}
-.matrix-table th { font-size:.72rem; font-weight:700; letter-spacing:.04em; text-transform:uppercase; white-space:nowrap; }
-.matrix-table td { font-size:.82rem; vertical-align:middle; }
+.matrix-table th { font-size:.7rem; font-weight:700; letter-spacing:.04em; text-transform:uppercase; white-space:nowrap; }
+.matrix-table td { font-size:.85rem; vertical-align:middle; }
 .sla-badge { font-size:.7rem; font-weight:700; padding:3px 10px; border-radius:20px; letter-spacing:.03em; }
 .sla-p1 { background:#fee2e2; color:#b91c1c; }
 .sla-p2 { background:#fef3c7; color:#92400e; }
-.sla-p3 { background:#dbeafe; color:#1e40af; }
+.sla-p3 { background:#dbeafe; color:#1A0E8C; }
 .sla-p4 { background:#dcfce7; color:#15803d; }
 .sla-p5 { background:#f3e8ff; color:#7e22ce; }
 .sla-otp { background:#ffedd5; color:#c2410c; }
@@ -80,9 +80,9 @@
           <td class="ps-3">
             <span class="sla-badge {{ badge_map.get(p.code, 'sla-p4') }}">{{ p.code or p.priority }}</span>
           </td>
-          <td class="fw-semibold" style="font-size:.8rem;">{{ p.severity or '—' }}</td>
-          <td class="text-muted" style="font-size:.78rem;line-height:1.4;">{{ p.definition or '—' }}</td>
-          <td style="font-size:.78rem;">{{ p.l1_owner or '—' }}</td>
+          <td class="fw-semibold" style="font-size:.85rem;">{{ p.severity or '—' }}</td>
+          <td class="text-muted" style="font-size:.75rem;line-height:1.4;">{{ p.definition or '—' }}</td>
+          <td style="font-size:.75rem;">{{ p.l1_owner or '—' }}</td>
 
           {% macro fmt_h(h) %}
             {%- if h is none or h == '' -%}

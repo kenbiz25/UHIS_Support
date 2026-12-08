@@ -2,65 +2,35 @@
 {% block title %}{{ 'My Tickets' if agent_mode else 'Admin — Ticket Queue' }}{% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-start mb-3 flex-wrap gap-2">
-  <div>
-    <h4 class="fw-bold mb-0">
-      <i class="fas fa-{{ 'inbox' if agent_mode else 'list-check' }} text-primary me-2"></i>
-      {{ 'My Tickets' if agent_mode else 'Ticket Queue' }}
-      {% if agent_mode and current_user.agent_level %}
-        <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 fw-normal ms-1" style="font-size:.75rem;">L{{ current_user.agent_level }}</span>
-      {% endif %}
-    </h4>
-    <div class="d-flex align-items-center gap-2 mt-1 flex-wrap">
-      {% if scope_label %}
-        <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 fw-normal" style="font-size:.8rem;">
-          <i class="fas fa-map-marker-alt me-1"></i>{{ scope_label }}
-        </span>
-        <span class="text-muted small">Showing tickets in your assigned region</span>
-      {% else %}
-        <span class="badge bg-secondary bg-opacity-10 text-secondary border fw-normal" style="font-size:.8rem;">
-          <i class="fas fa-globe me-1"></i>Global — all regions
-        </span>
-      {% endif %}
-    </div>
-  </div>
-  <div class="d-flex gap-2">
-    <a href="{{ url_for('tickets.export_excel', **request.args) }}" class="btn btn-outline-success btn-sm">
-      <i class="fas fa-file-excel me-1"></i>Excel
-    </a>
-    <a href="{{ url_for('tickets.export_csv', **request.args) }}" class="btn btn-outline-secondary btn-sm">
-      <i class="fas fa-file-csv me-1"></i>CSV
-    </a>
-    <a href="{{ url_for('tickets.create') }}" class="btn btn-primary btn-sm">
-      <i class="fas fa-plus me-1"></i>New Ticket
-    </a>
-  </div>
-</div>
+<div class="dash">
+{% from "_macros.html" import dash_header, kpi_strip, section_head %}
+{% set eyebrow_bits = ['Agent workspace' if agent_mode else 'Admin workspace'] %}
+{% if agent_mode and current_user.agent_level %}{% set _ = eyebrow_bits.append('Level ' ~ current_user.agent_level) %}{% endif %}
+{% set _ = eyebrow_bits.append(scope_label if scope_label else 'All regions') %}
+{% call dash_header('My Tickets' if agent_mode else 'Ticket Queue', eyebrow=eyebrow_bits|join(' · '),
+     subtitle=('Tickets and issues in your assigned region.' if scope_label else 'Tickets and issues across every region.')) %}
+  <a href="{{ url_for('tickets.export_excel', **request.args) }}" class="btn btn-outline-success btn-sm">
+    <i class="fas fa-file-excel me-1"></i>Excel
+  </a>
+  <a href="{{ url_for('tickets.export_csv', **request.args) }}" class="btn btn-outline-secondary btn-sm">
+    <i class="fas fa-file-csv me-1"></i>CSV
+  </a>
+  <a href="{{ url_for('tickets.create') }}" class="btn btn-primary btn-sm">
+    <i class="fas fa-plus me-1"></i>New Ticket
+  </a>
+{% endcall %}
 
-<!-- Stats bar -->
-<div class="row g-2 mb-4">
-  {% set items = [
-    ('total',         'My Total' if agent_mode else 'Total',        'primary', 'ticket-alt'),
-    ('open',          'Open',         'danger',  'folder-open'),
-    ('in_progress',   'In Progress',  'warning', 'spinner'),
-    ('unassigned',    'In My Queue' if agent_mode else 'Unassigned',   'secondary','user-slash'),
-    ('critical',      'Critical',     'danger',  'fire'),
-    ('escalated',     'Escalated to Me' if agent_mode else 'Escalated',    'purple',  'arrow-up'),
-    ('resolved_today','Resolved Today','success','check-circle'),
-  ] %}
-  {% for key, label, color, icon in items %}
-  <div class="col-6 col-md-auto">
-    <div class="card border-0 shadow-sm rounded-3 h-100 {{ 'border-top border-3 border-danger' if key == 'critical' and stats[key] > 0 else '' }}" style="min-width:110px;">
-      <div class="card-body p-2 text-center">
-        <div class="fw-bold fs-5 {% if key == 'critical' and stats[key] > 0 %}text-danger{% elif key == 'escalated' and stats[key] > 0 %}text-warning{% endif %}">
-          {{ stats[key] }}
-        </div>
-        <div class="text-muted" style="font-size:.72rem;">{{ label }}</div>
-      </div>
-    </div>
-  </div>
-  {% endfor %}
-</div>
+{% set base_url = url_for('dashboard.main') %}
+{% set no_filter = not filters.status and not filters.priority %}
+{{ kpi_strip([
+  {'value': stats.total,          'label': 'My tickets' if agent_mode else 'All tickets', 'tone': 'gold', 'href': base_url, 'hero': no_filter},
+  {'value': stats.open,           'label': 'Open',        'tone': 'danger',   'href': base_url ~ '?status=Open',        'hero': filters.status == 'Open'},
+  {'value': stats.in_progress,    'label': 'In progress', 'tone': 'progress', 'href': base_url ~ '?status=In Progress', 'hero': filters.status == 'In Progress'},
+  {'value': stats.unassigned,     'label': 'In my queue' if agent_mode else 'Unassigned', 'tone': 'neutral'},
+  {'value': stats.critical,       'label': 'Critical',    'tone': 'danger',   'alert': stats.critical > 0},
+  {'value': stats.escalated,      'label': 'Escalated to me' if agent_mode else 'Escalated', 'tone': 'progress', 'alert': stats.escalated > 0},
+  {'value': stats.resolved_today, 'label': 'Resolved today', 'tone': 'success'},
+]) }}
 
 <!-- Filters -->
 <div class="card border-0 shadow-sm rounded-3 mb-3">
@@ -218,15 +188,11 @@
 </div>
 
 <!-- Ticket table -->
-<div class="card border-0 shadow-sm rounded-3">
-  <div class="card-header bg-white py-2 px-4 border-bottom">
-    <span class="fw-semibold">
-      Tickets <span class="badge bg-secondary">{{ tickets|length }}</span>
-    </span>
-  </div>
+{{ section_head('Tickets', meta=(tickets|length) ~ ' shown') }}
+<div class="card border-0 rounded-3 overflow-hidden ticket-table">
   <div class="table-responsive">
     <table class="table table-hover align-middle mb-0" id="ticketTable">
-      <thead class="table-light">
+      <thead>
         <tr>
           <th class="ps-3" style="width:36px;">
             <input type="checkbox" id="selectAll" onchange="toggleAll(this)" class="form-check-input">
@@ -243,12 +209,12 @@
       </thead>
       <tbody>
         {% for t in tickets %}
-        <tr class="{{ 'table-danger' if t.priority == 'Critical' and t.current_status not in ['Resolved','Closed'] else '' }}">
+        <tr class="{{ 'is-critical' if t.priority == 'Critical' and t.current_status not in ['Resolved','Closed'] else '' }}">
           <td class="ps-3">
             <input type="checkbox" class="form-check-input ticket-check" value="{{ t.id }}" onchange="updateBulk()">
           </td>
           <td>
-            <span class="fw-bold text-primary small">{{ t.sl_no or '#'~t.id }}</span>
+            <span class="ticket-ref text-nowrap">{{ t.sl_no or '#'~t.id }}</span>
             {% if t.ticket_comments|length > 0 %}
               <span class="ms-1" title="{{ t.ticket_comments|length }} comments">
                 <i class="fas fa-comment-dots text-muted" style="font-size:.7rem;"></i>
@@ -257,15 +223,15 @@
           </td>
           <td>
             <div class="small fw-semibold">{{ t.issue_reporter_name or '—' }}</div>
-            <div class="text-muted d-none d-md-block" style="font-size:.75rem;">{{ t.district }}{% if t.upazila %} / {{ t.upazila }}{% endif %}</div>
+            <div class="text-muted d-none d-md-block" style="font-size:.75rem;">{{ t.district or '' }}{% if t.upazila %} / {{ t.upazila }}{% endif %}</div>
           </td>
           <td>
-            <div class="small">{{ t.issue_type or '—' }}</div>
+            <div class="ticket-table-issue">{{ t.issue_type or '—' }}</div>
             <div class="text-muted text-truncate" style="max-width:200px;font-size:.75rem;"
                  title="{{ t.problem_details }}">{{ t.problem_details or '—' }}</div>
           </td>
           <td>
-            <span class="badge bg-{{ t.priority_badge() }}">{{ t.priority }}</span>
+            <span class="ticket-flag" style="--tone: var(--tone-{{ 'danger' if t.priority in ('Critical','Urgent') else 'progress' if t.priority == 'High' else 'info' if t.priority == 'Medium' else 'neutral' }})">{{ t.priority }}</span>
             {% set sla_s = t.sla_status() %}
             {% if sla_s == 'breached' %}
               <span class="badge bg-danger ms-1" title="{{ t.sla_remaining_str() }}"><i class="fas fa-clock"></i></span>
@@ -279,7 +245,7 @@
               <input type="hidden" name="priority" value="{{ t.priority }}">
               <input type="hidden" name="escalation_level" value="{{ t.escalation_level }}">
               <select name="current_status" class="form-select form-select-sm border-0 bg-transparent p-0"
-                      style="font-size:.8rem;" onchange="this.form.submit()"
+                      style="font-size:.85rem;" onchange="this.form.submit()"
                       title="Change status">
                 {% for s in statuses %}
                   <option value="{{ s }}" {% if t.current_status == s %}selected{% endif %}>{{ s }}</option>
@@ -294,7 +260,7 @@
               <input type="hidden" name="priority" value="{{ t.priority }}">
               <input type="hidden" name="escalation_level" value="{{ t.escalation_level }}">
               <select name="assigned_to_id" class="form-select form-select-sm border-0 bg-transparent p-0"
-                      style="font-size:.78rem;" onchange="this.form.submit()">
+                      style="font-size:.75rem;" onchange="this.form.submit()">
                 <option value="0" {% if not t.assigned_to_id %}selected{% endif %}>— Unassigned —</option>
                 {% for u in assignable if u.role.value != 'Agent' or (u.agent_level and u.agent_level >= t.required_agent_level()) %}
                   <option value="{{ u.id }}" {% if t.assigned_to_id == u.id %}selected{% endif %}>
@@ -305,11 +271,11 @@
             </form>
           </td>
           <td class="text-center d-none d-md-table-cell">
-            <span class="badge {{ 'bg-danger' if t.escalation_level > 0 else 'bg-light text-dark border' }}">{{ t.level_label() }}</span>
+            <span class="ticket-flag" style="--tone: var(--tone-{{ 'danger' if t.escalation_level > 0 else 'neutral' }})">{{ t.level_label() }}</span>
           </td>
           <td class="text-end pe-3">
             <a href="{{ url_for('tickets.detail', ticket_id=t.id) }}"
-               class="btn btn-outline-primary btn-sm">View</a>
+               class="ticket-open">Open <i class="fas fa-arrow-right"></i></a>
           </td>
         </tr>
         {% else %}
@@ -354,4 +320,5 @@ document.getElementById('bulkActionSel').addEventListener('change', function() {
   if (tagSel) tagSel.classList.toggle('d-none', this.value !== 'add_tag' && this.value !== 'remove_tag');
 });
 </script>
+</div>{# /dash #}
 {% endblock %}

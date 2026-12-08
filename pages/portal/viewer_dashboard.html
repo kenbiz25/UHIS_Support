@@ -3,53 +3,35 @@
 
 {% block extra_styles %}
 .chart-box { position: relative; height: 240px; }
-.kpi-val { font-size: 1rem; font-weight: 700; line-height: 1.1; }
 {% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-start mb-4 flex-wrap gap-2">
-  <div>
-    <h4 class="fw-bold mb-0"><i class="fas fa-chart-line text-primary me-2"></i>Reports Overview</h4>
-    <p class="text-muted small mb-0">Aggregated metrics — since {{ since.strftime('%b %d, %Y') }}</p>
-  </div>
-  <div class="btn-group btn-group-sm">
-    {% for d, label in [(7,'7d'),(30,'30d'),(90,'90d'),(180,'180d')] %}
-    <a href="?days={{ d }}" class="btn {{ 'btn-primary' if days == d else 'btn-outline-secondary' }}">{{ label }}</a>
-    {% endfor %}
-  </div>
-</div>
+<div class="dash">
+{% from "_macros.html" import dash_header, kpi_strip, section_head, period_filter %}
+{% call dash_header('Reports Overview', eyebrow='Viewer · Read-only',
+     subtitle='Ticket totals to date, with trends for the period you choose. Individual ticket details are hidden in this role.') %}
+  {{ period_filter(days, options=(7, 30, 90, 180), label='Trend period') }}
+{% endcall %}
 
-<!-- KPI row -->
-<div class="row g-3 mb-4">
-  {% set kpis = [
-    (stats.total,       'Total Tickets',     'primary',  'ticket-alt'),
-    (stats.open,        'Open',              'danger',   'folder-open'),
-    (stats.in_progress, 'In Progress',       'warning',  'spinner'),
-    (stats.resolved,    'Resolved',          'success',  'check-circle'),
-    (resolution_rate ~ '%', 'Resolution Rate', 'info',   'chart-line'),
-    (csat_avg ~ '★' if csat_avg else '—', 'CSAT Score', 'warning', 'star'),
-    (sla_rate ~ '%' if sla_rate else '—', 'SLA Compliance',
-      'success' if sla_rate and sla_rate >= 80 else 'danger', 'shield-alt'),
-    (stats.sla_breached,'SLA Breached',      'danger',   'exclamation-triangle'),
-  ] %}
-  {% for val, label, color, icon in kpis %}
-  <div class="col-6 col-md-3 col-xl">
-    <div class="card border-0 shadow-sm h-100">
-      <div class="card-body d-flex align-items-center gap-3 p-3">
-        <div class="bg-{{ color }} bg-opacity-10 rounded-3 p-2 flex-shrink-0"
-             style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;">
-          <i class="fas fa-{{ icon }} text-{{ color }}"></i>
-        </div>
-        <div>
-          <div class="kpi-val text-{{ color }}">{{ val }}</div>
-          <div class="text-muted" style="font-size:.7rem;line-height:1.2">{{ label }}</div>
-        </div>
-      </div>
-    </div>
-  </div>
-  {% endfor %}
-</div>
+{{ section_head('Tickets', meta='All time') }}
+{{ kpi_strip([
+  {'value': stats.total,       'label': 'All tickets',   'tone': 'gold', 'hero': True},
+  {'value': stats.open,        'label': 'Open',        'tone': 'danger'},
+  {'value': stats.in_progress, 'label': 'In progress', 'tone': 'progress'},
+  {'value': stats.resolved,    'label': 'Resolved',    'tone': 'success'},
+]) }}
 
+{{ section_head('Service quality', meta='All time') }}
+{{ kpi_strip([
+  {'value': resolution_rate ~ '%', 'label': 'Resolution rate', 'tone': 'brand'},
+  {'value': (csat_avg ~ '★') if csat_avg else '–', 'label': 'CSAT score',
+   'tone': 'success' if csat_avg and csat_avg >= 4 else 'progress' if csat_avg else 'neutral'},
+  {'value': (sla_rate ~ '%') if sla_rate else '–', 'label': 'SLA compliance',
+   'tone': 'success' if sla_rate and sla_rate >= 80 else 'danger' if sla_rate else 'neutral'},
+  {'value': stats.sla_breached,    'label': 'SLA breached', 'tone': 'danger', 'alert': stats.sla_breached > 0},
+]) }}
+
+{{ section_head('Trends', meta='Last ' ~ days ~ ' days · since ' ~ since.strftime('%d %b %Y')) }}
 <!-- Volume chart + SLA -->
 <div class="row g-4 mb-4">
   <div class="col-xl-8">
@@ -112,10 +94,12 @@
   <i class="fas fa-info-circle"></i>
   <span>You have <strong>Viewer</strong> access. Individual ticket details and reporter information are not visible in this role. Contact an Admin if you need elevated access.</span>
 </div>
+</div>{# /dash #}
 {% endblock %}
 
 {% block extra_scripts %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="{{ url_for('static', filename='js/chart-theme.js') }}"></script>
 <script>
 const isDark = document.documentElement.getAttribute('data-bs-theme') === 'dark';
 const gridColor = isDark ? 'rgba(255,255,255,.08)' : 'rgba(0,0,0,.05)';

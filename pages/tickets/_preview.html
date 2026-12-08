@@ -28,7 +28,7 @@
     <div class="progress-bar bg-{{ ticket.status_badge() }}"
          style="width:{{ progress_map.get(ticket.current_status,0) }}%;border-radius:4px;"></div>
   </div>
-  <div class="d-flex justify-content-between mb-3" style="font-size:.65rem;color:#9ca3af;">
+  <div class="d-flex justify-content-between mb-3" style="font-size:.7rem;color:#9ca3af;">
     {% for step in ['Open','In Progress','Pending','Resolved'] %}
     <span class="{{ 'fw-bold text-primary' if ticket.current_status == step else '' }}">{{ step }}</span>
     {% endfor %}

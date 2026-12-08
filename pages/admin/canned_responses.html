@@ -61,7 +61,7 @@
                   {{ r.title }}
                   {% if not r.is_active %}<span class="badge bg-secondary ms-1">Inactive</span>{% endif %}
                 </div>
-                <div class="text-muted small mt-1" style="white-space:pre-wrap;font-size:.78rem;">{{ r.body[:200] }}{% if r.body|length > 200 %}…{% endif %}</div>
+                <div class="text-muted small mt-1" style="white-space:pre-wrap;font-size:.75rem;">{{ r.body[:200] }}{% if r.body|length > 200 %}…{% endif %}</div>
               </div>
               <div class="d-flex gap-1 flex-shrink-0">
                 <form method="POST" action="{{ url_for('admin_tools.toggle_canned_response', resp_id=r.id) }}">

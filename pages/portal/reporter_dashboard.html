@@ -2,12 +2,7 @@
 {% block title %}My Tickets{% endblock %}
 
 {% block extra_styles %}
-.ticket-card { transition: transform .15s, box-shadow .15s; cursor:pointer; }
-.ticket-card:hover { transform: translateY(-2px); box-shadow:0 8px 24px rgba(0,0,0,.1)!important; }
-.badge-sm { font-size:.72rem; }
-.stat-filter-card { transition: transform .12s, border-color .12s; cursor:pointer; text-decoration:none; }
-.stat-filter-card:hover { transform:translateY(-2px); }
-.stat-filter-card.active-filter { border: 2px solid var(--bs-primary)!important; }
+.badge-sm { font-size:.7rem; }
 
 /* Split view */
 .split-left { height: calc(100vh - 280px); overflow-y:auto; border-right:1px solid var(--bs-border-color); }
@@ -19,51 +14,30 @@
 /* Kanban */
 .kanban-board { display:flex; gap:1rem; overflow-x:auto; padding-bottom:1rem; min-height:400px; }
 .kanban-col { min-width:260px; max-width:280px; flex-shrink:0; }
-.kanban-col-header { font-weight:700; font-size:.8rem; text-transform:uppercase; letter-spacing:.05em; padding:.5rem .75rem; border-radius:8px 8px 0 0; }
+.kanban-col-header { font-weight:700; font-size:.85rem; text-transform:uppercase; letter-spacing:.05em; padding:.5rem .75rem; border-radius:8px 8px 0 0; }
 .kanban-col-body { min-height:200px; background:var(--bs-tertiary-bg,#f8f9fa); border-radius:0 0 8px 8px; padding:.5rem; }
 .kanban-card { background:var(--bs-body-bg); border:1px solid var(--bs-border-color); border-radius:8px; padding:.75rem; margin-bottom:.5rem; cursor:pointer; transition:box-shadow .15s; }
 .kanban-card:hover { box-shadow:0 4px 12px rgba(0,0,0,.1); }
 {% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
-  <div>
-    <h4 class="fw-bold mb-0">My Tickets</h4>
-    <p class="text-muted small mb-0">Track the progress of your submitted issues</p>
-  </div>
+<div class="dash">
+{% from "_macros.html" import dash_header, kpi_strip, section_head, ticket_row %}
+{% call dash_header('My Tickets', eyebrow='Reporter workspace', subtitle="Follow the progress of every issue you have reported.") %}
   <a href="{{ url_for('tickets.create') }}" class="btn btn-primary fw-semibold">
-    <i class="fas fa-plus me-1"></i>Submit New Ticket
+    <i class="fas fa-plus me-1"></i>Report a New Issue
   </a>
-</div>
+{% endcall %}
 
-<!-- Stat cards — click to filter -->
-<div class="row g-3 mb-4">
-  {% set stat_items = [
-    ('total',       '',          'Total',       'primary',  'ticket-alt'),
-    ('open',        'Open',      'Open',        'danger',   'folder-open'),
-    ('in_progress', 'In Progress','In Progress','warning',  'spinner'),
-    ('resolved',    'Resolved',  'Resolved',    'success',  'check-circle'),
-    ('critical',    '',          'Critical',    'danger',   'fire'),
-  ] %}
-  {% for key, status_val, label, color, icon in stat_items %}
-  {% set href = url_for('dashboard.main') ~ ('?status=' ~ status_val if status_val else '') %}
-  {% set is_active = (filters.status == status_val and status_val) or (key == 'total' and not filters.status and not filters.priority) %}
-  <div class="col-6 col-md-auto">
-    <a href="{{ href }}" class="stat-filter-card card border-0 shadow-sm rounded-3 h-100 {{ 'active-filter' if is_active else '' }}">
-      <div class="card-body d-flex align-items-center gap-3 p-3">
-        <div style="width:44px;height:44px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;"
-             class="bg-{{ color }} bg-opacity-10 text-{{ color }}">
-          <i class="fas fa-{{ icon }}"></i>
-        </div>
-        <div>
-          <div class="fw-bold fs-4 lh-1 text-{{ color }}">{{ stats[key] }}</div>
-          <div class="text-muted small">{{ label }}</div>
-        </div>
-      </div>
-    </a>
-  </div>
-  {% endfor %}
-</div>
+{% set no_filter = not filters.status and not filters.priority %}
+{% set base_url = url_for('dashboard.main') %}
+{{ kpi_strip([
+  {'value': stats.total,       'label': 'All tickets',   'tone': 'gold',     'href': base_url,                         'hero': no_filter},
+  {'value': stats.open,        'label': 'Open',        'tone': 'danger',   'href': base_url ~ '?status=Open',        'hero': filters.status == 'Open'},
+  {'value': stats.in_progress, 'label': 'In progress', 'tone': 'progress', 'href': base_url ~ '?status=In Progress', 'hero': filters.status == 'In Progress'},
+  {'value': stats.resolved,    'label': 'Resolved',    'tone': 'success',  'href': base_url ~ '?status=Resolved',    'hero': filters.status == 'Resolved'},
+  {'value': stats.critical,    'label': 'Critical',    'tone': 'danger',   'alert': stats.critical > 0},
+]) }}
 
 <!-- Filter bar + View toggle -->
 <div class="card border-0 shadow-sm rounded-3 mb-3">
@@ -116,58 +90,9 @@
 <!-- ─── VIEW: LIST ─────────────────────────────────────────────────────────── -->
 <div id="view-list">
 {% if tickets %}
-<div class="d-flex flex-column gap-3">
-  {% for t in tickets %}
-  <div class="card border-0 shadow-sm rounded-3 ticket-card"
-       onclick="window.location='{{ url_for('tickets.detail', ticket_id=t.id) }}'">
-    <div class="card-body p-4">
-      <div class="row align-items-start">
-        <div class="col-md-7">
-          <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
-            <span class="text-primary fw-bold small">{{ t.sl_no or '#' ~ t.id }}</span>
-            <span class="badge bg-{{ t.priority_badge() }} badge-sm">{{ t.priority }}</span>
-            {% if t.escalation_level > 0 %}
-              <span class="badge bg-danger badge-sm">Escalated L{{ t.escalation_level }}</span>
-            {% endif %}
-          </div>
-          <h6 class="fw-semibold mb-1">{{ t.issue_type or 'General Issue' }}</h6>
-          <p class="text-muted small mb-2">
-            {{ t.problem_details[:120] ~ '…' if t.problem_details and t.problem_details|length > 120 else t.problem_details }}
-          </p>
-          <div class="d-flex flex-wrap gap-3 small text-muted">
-            {% if t.district %}<span><i class="fas fa-map-marker-alt me-1"></i>{{ t.district }}</span>{% endif %}
-            <span><i class="fas fa-calendar me-1"></i>{{ t.created_at.strftime('%b %d, %Y') }}</span>
-            {% if t.ticket_comments|length > 0 %}
-              <span><i class="fas fa-comment me-1"></i>{{ t.ticket_comments|length }} comment{{ 's' if t.ticket_comments|length != 1 }}</span>
-            {% endif %}
-          </div>
-        </div>
-        <div class="col-md-5 mt-3 mt-md-0">
-          <div class="d-flex justify-content-between align-items-center mb-2">
-            <span class="badge bg-{{ t.status_badge() }} px-3 py-2">{{ t.current_status }}</span>
-            <a href="{{ url_for('tickets.detail', ticket_id=t.id) }}"
-               class="btn btn-outline-primary btn-sm" onclick="event.stopPropagation()">View Details</a>
-          </div>
-          {% set progress_map = {'Open':10,'In Progress':45,'Pending':60,'Resolved':100,'Closed':100,'Reopened':5} %}
-          <div class="progress mb-1" style="height:6px;border-radius:3px;">
-            <div class="progress-bar bg-{{ t.status_badge() }}" style="width:{{ progress_map.get(t.current_status,0) }}%;"></div>
-          </div>
-          <div class="d-flex justify-content-between" style="font-size:.65rem;color:#9ca3af;">
-            {% for step in ['Open','In Progress','Pending','Resolved'] %}
-            <span class="{{ 'fw-bold text-primary' if t.current_status == step else '' }}">{{ step }}</span>
-            {% endfor %}
-          </div>
-          {% if t.solved_status %}
-          <div class="mt-2 small text-success">
-            <i class="fas fa-check-circle me-1"></i>
-            Resolved by {{ t.solved_by or 'Support' }}{% if t.solved_date %} on {{ t.solved_date.strftime('%b %d') }}{% endif %}
-          </div>
-          {% endif %}
-        </div>
-      </div>
-    </div>
-  </div>
-  {% endfor %}
+{{ section_head('Tickets', meta=(tickets|length) ~ ' shown') }}
+<div class="ticket-ledger">
+  {% for t in tickets %}{{ ticket_row(t) }}{% endfor %}
 </div>
 {% else %}
 <div class="text-center py-5 text-muted">
@@ -189,8 +114,8 @@
           <div class="d-flex justify-content-between align-items-start mb-1">
             <span class="text-primary small fw-bold">{{ t.sl_no or '#'~t.id }}</span>
             <div class="d-flex gap-1">
-              <span class="badge bg-{{ t.priority_badge() }}" style="font-size:.65rem;">{{ t.priority }}</span>
-              <span class="badge bg-{{ t.status_badge() }}" style="font-size:.65rem;">{{ t.current_status }}</span>
+              <span class="badge bg-{{ t.priority_badge() }}" style="font-size:.7rem;">{{ t.priority }}</span>
+              <span class="badge bg-{{ t.status_badge() }}" style="font-size:.7rem;">{{ t.current_status }}</span>
             </div>
           </div>
           <div class="fw-semibold small mb-1">{{ t.issue_type or 'General Issue' }}</div>
@@ -242,6 +167,7 @@
   </div>
 </div>
 {% endif %}
+</div>{# /dash #}
 {% endblock %}
 
 {% block extra_scripts %}
@@ -315,7 +241,7 @@ function buildKanban() {
             <div class="kanban-card" onclick="window.location='/tickets/${t.id}'">
               <div class="d-flex justify-content-between align-items-start mb-1">
                 <span class="text-primary small fw-bold">${t.sl_no}</span>
-                <span class="badge bg-${PRIORITY_COLORS[t.priority]||'secondary'}" style="font-size:.65rem;">${t.priority}</span>
+                <span class="badge bg-${PRIORITY_COLORS[t.priority]||'secondary'}" style="font-size:.7rem;">${t.priority}</span>
               </div>
               <div class="fw-semibold small mb-1">${t.issue_type}</div>
               ${t.district ? `<div class="text-muted" style="font-size:.7rem;"><i class="fas fa-map-marker-alt me-1"></i>${t.district}</div>` : ''}

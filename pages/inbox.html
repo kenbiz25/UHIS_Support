@@ -2,80 +2,64 @@
 {% block title %}Tickets{% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-start mb-4 flex-wrap gap-2">
-  <div>
-    <h4 class="fw-bold mb-0"><i class="fas fa-ticket-alt text-primary me-2"></i>Tickets</h4>
-    <div class="d-flex align-items-center gap-2 mt-1">
-      {% if scope_label %}
-        <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-25 fw-normal" style="font-size:.8rem;">
-          <i class="fas fa-map-marker-alt me-1"></i>{{ scope_label }}
-        </span>
-        <span class="text-muted small">Your region only</span>
-      {% else %}
-        <span class="badge bg-secondary bg-opacity-10 text-secondary border fw-normal" style="font-size:.8rem;">
-          <i class="fas fa-globe me-1"></i>Global — all regions
-        </span>
-      {% endif %}
-    </div>
-  </div>
-  <a href="{{ url_for('dashboard.main') }}" class="btn btn-outline-secondary btn-sm">
-    <i class="fas fa-arrow-left me-1"></i>Back
-  </a>
-</div>
+<div class="dash">
+{% from "_macros.html" import dash_header, kpi_strip, section_head %}
+{% set CH_ICON = {'web':'fas fa-globe','email':'fas fa-envelope','whatsapp':'fab fa-whatsapp','telegram':'fab fa-telegram','api':'fas fa-code'} %}
+{% set CH_LABEL = {'web':'Web','email':'Email','whatsapp':'WhatsApp','telegram':'Telegram','api':'API'} %}
+{% set STATUS_TONE = {'Open':'danger','Reopened':'danger','In Progress':'progress','Pending':'info','Resolved':'success','Closed':'neutral'} %}
 
-<!-- Channel cards -->
-<div class="row g-2 mb-4">
-  {% set ch_icons = {'web':'globe','email':'envelope','whatsapp':'whatsapp','telegram':'telegram','api':'code'} %}
-  {% set ch_icon_styles = {'web':'fas','email':'fas','whatsapp':'fab','telegram':'fab','api':'fas'} %}
-  {% for ch in channels %}
-  <div class="col-6 col-md-2">
-    <a href="{{ url_for('dashboard.unified_inbox', channel=ch) }}"
-       class="card border-0 shadow-sm rounded-3 text-decoration-none h-100 {{ 'border-primary border-2' if channel_f == ch else '' }}">
-      <div class="card-body p-3 text-center">
-        <i class="{{ ch_icon_styles.get(ch,'fas') }} fa-{{ ch_icons.get(ch,'circle') }} fs-4 mb-1 d-block" style="color:#010101;"></i>
-        <div class="fw-bold fs-5">{{ channel_counts.get(ch, 0) }}</div>
-        <div class="text-muted" style="font-size:.72rem;">{{ ch | title }}</div>
-      </div>
-    </a>
-  </div>
-  {% endfor %}
-</div>
+{% call dash_header('Tickets', eyebrow=(scope_label ~ ' · your region') if scope_label else 'All regions',
+     subtitle='Every ticket and issue in one place, whichever channel it came in through.') %}
+  <a href="{{ url_for('tickets.create') }}" class="btn btn-primary btn-sm fw-semibold">
+    <i class="fas fa-plus me-1"></i>New Ticket
+  </a>
+{% endcall %}
+
+{# Channel band - each cell filters the list; the active filter is the dark cell #}
+{% set ns = namespace(items=[{'value': channel_counts.values()|sum, 'label': 'All channels', 'tone': 'gold',
+                              'href': url_for('dashboard.unified_inbox'), 'hero': not channel_f}]) %}
+{% for ch in channels %}
+  {% set ns.items = ns.items + [{'value': channel_counts.get(ch, 0), 'label': CH_LABEL.get(ch, ch|title),
+                                 'tone': 'brand' if ch == channel_f else 'neutral',
+                                 'href': url_for('dashboard.unified_inbox', channel=ch), 'hero': channel_f == ch}] %}
+{% endfor %}
+{{ kpi_strip(ns.items) }}
 
 <!-- Filters -->
-<div class="card border-0 shadow-sm rounded-3 mb-4">
+<div class="card border-0 rounded-3 mb-4">
   <div class="card-body p-3">
-    <form method="GET" class="row g-2 align-items-end">
-      <div class="col-md-3">
-        <input type="text" name="search" class="form-control form-control-sm"
-               placeholder="Search tickets..." value="{{ search_f }}">
+    <form method="GET" class="row g-2 align-items-end" role="search" aria-label="Filter inbox">
+      <div class="col-md-4">
+        <input type="search" name="search" class="form-control form-control-sm"
+               placeholder="Search by ticket number, reporter or issue…" value="{{ search_f }}" aria-label="Search">
       </div>
-      <div class="col-md-2">
-        <select name="channel" class="form-select form-select-sm">
-          <option value="">All Channels</option>
+      <div class="col-6 col-md-2">
+        <select name="channel" class="form-select form-select-sm" aria-label="Channel">
+          <option value="">All channels</option>
           {% for ch in channels %}
-          <option value="{{ ch }}" {% if channel_f == ch %}selected{% endif %}>{{ ch | title }}</option>
+          <option value="{{ ch }}" {% if channel_f == ch %}selected{% endif %}>{{ CH_LABEL.get(ch, ch|title) }}</option>
           {% endfor %}
         </select>
       </div>
-      <div class="col-md-2">
-        <select name="status" class="form-select form-select-sm">
-          <option value="">All Statuses</option>
+      <div class="col-6 col-md-2">
+        <select name="status" class="form-select form-select-sm" aria-label="Status">
+          <option value="">All statuses</option>
           {% for s in statuses %}
           <option value="{{ s }}" {% if status_f == s %}selected{% endif %}>{{ s }}</option>
           {% endfor %}
         </select>
       </div>
-      <div class="col-md-2">
-        <select name="priority" class="form-select form-select-sm">
-          <option value="">All Priorities</option>
+      <div class="col-6 col-md-2">
+        <select name="priority" class="form-select form-select-sm" aria-label="Priority">
+          <option value="">All priorities</option>
           {% for p in priorities %}
           <option value="{{ p }}" {% if priority_f == p %}selected{% endif %}>{{ p }}</option>
           {% endfor %}
         </select>
       </div>
-      <div class="col-md-3 d-flex gap-2">
-        <button type="submit" class="btn btn-primary btn-sm">Filter</button>
-        <a href="{{ url_for('dashboard.unified_inbox') }}" class="btn btn-outline-secondary btn-sm">
+      <div class="col-6 col-md-2 d-flex gap-2">
+        <button type="submit" class="btn btn-primary btn-sm flex-grow-1">Filter</button>
+        <a href="{{ url_for('dashboard.unified_inbox') }}" class="btn btn-outline-secondary btn-sm" title="Clear filters" aria-label="Clear filters">
           <i class="fas fa-times"></i>
         </a>
       </div>
@@ -84,47 +68,44 @@
 </div>
 
 <!-- Ticket table -->
-<div class="card border-0 shadow-sm rounded-3">
-  <div class="card-header bg-white py-2 px-4 border-bottom fw-semibold">
-    Tickets <span class="badge bg-secondary">{{ tickets|length }}</span>
-  </div>
+{{ section_head('Tickets', meta=(tickets|length) ~ ' shown' ~ (' · ' ~ CH_LABEL.get(channel_f, channel_f|title) if channel_f else '')) }}
+<div class="card border-0 rounded-3 overflow-hidden ticket-table">
   <div class="table-responsive">
     <table class="table table-hover align-middle mb-0">
-      <thead class="table-light">
+      <thead>
         <tr>
-          <th class="ps-4" style="width:130px;">SL No</th>
-          <th style="width:100px;">Channel</th>
+          <th class="ps-4" style="width:190px;">Ticket no.</th>
+          <th style="width:130px;">Channel</th>
           <th>Reporter / Issue</th>
-          <th style="width:100px;">Priority</th>
-          <th style="width:120px;">Status</th>
-          <th class="d-none d-md-table-cell" style="width:120px;">Assigned To</th>
-          <th class="text-end pe-4" style="width:80px;">Action</th>
+          <th style="width:110px;">Priority</th>
+          <th style="width:130px;">Status</th>
+          <th class="d-none d-md-table-cell" style="width:160px;">Assigned to</th>
+          <th class="text-end pe-4" style="width:90px;"><span class="visually-hidden">Action</span></th>
         </tr>
       </thead>
       <tbody>
         {% for t in tickets %}
-        <tr>
-          <td class="ps-4 fw-bold text-primary small">{{ t.sl_no or '#'~t.id }}</td>
-          <td>
-            {% set ch = t.channel or 'web' %}
-            {% set ch_icons = {'web':'globe','email':'envelope','whatsapp':'whatsapp','telegram':'telegram','api':'code'} %}
-            {% set ch_icon_styles = {'web':'fas','email':'fas','whatsapp':'fab','telegram':'fab','api':'fas'} %}
-            {% set ch_colors = {'web':'primary','email':'info','whatsapp':'success','telegram':'info','api':'secondary'} %}
-            <span class="badge bg-{{ ch_colors.get(ch,'secondary') }}">
-              <i class="{{ ch_icon_styles.get(ch,'fas') }} fa-{{ ch_icons.get(ch,'circle') }} me-1"></i>{{ ch | title }}
-            </span>
+        {% set ch = t.channel or 'web' %}
+        <tr class="{{ 'is-critical' if t.priority == 'Critical' and t.current_status not in ['Resolved','Closed'] else '' }}">
+          <td class="ps-4">
+            <span class="ticket-ref text-nowrap">{{ t.sl_no or '#'~t.id }}</span>
+          </td>
+          <td class="inbox-channel text-nowrap">
+            <i class="{{ CH_ICON.get(ch, 'fas fa-circle') }} me-2" aria-hidden="true"></i>{{ CH_LABEL.get(ch, ch|title) }}
           </td>
           <td>
-            <div class="small fw-semibold">{{ t.issue_reporter_name or '—' }}</div>
-            <div class="text-muted text-truncate" style="max-width:240px;font-size:.75rem;"
-                 title="{{ t.problem_details }}">{{ t.issue_type or t.problem_details or '—' }}</div>
+            <div class="ticket-table-issue">{{ t.issue_reporter_name or '—' }}</div>
+            <div class="text-muted text-truncate inbox-issue" title="{{ t.problem_details }}">{{ t.issue_type or t.problem_details or '—' }}</div>
           </td>
-          <td><span class="badge bg-{{ t.priority_badge() }}">{{ t.priority }}</span></td>
-          <td><span class="badge bg-{{ t.status_badge() }}">{{ t.current_status }}</span></td>
-          <td class="small d-none d-md-table-cell">{{ t.assignee.full_name if t.assignee else '—' }}</td>
+          <td>
+            <span class="ticket-flag" style="--tone: var(--tone-{{ 'danger' if t.priority in ('Critical','Urgent') else 'progress' if t.priority == 'High' else 'info' if t.priority == 'Medium' else 'neutral' }})">{{ t.priority }}</span>
+          </td>
+          <td>
+            <span class="ticket-status mb-0" style="--tone: var(--tone-{{ STATUS_TONE.get(t.current_status, 'neutral') }})">{{ t.current_status }}</span>
+          </td>
+          <td class="small d-none d-md-table-cell">{{ t.assignee.full_name if t.assignee else '–' }}</td>
           <td class="text-end pe-4">
-            <a href="{{ url_for('tickets.detail', ticket_id=t.id) }}"
-               class="btn btn-outline-primary btn-sm">View</a>
+            <a href="{{ url_for('tickets.detail', ticket_id=t.id) }}" class="ticket-open">Open <i class="fas fa-arrow-right"></i></a>
           </td>
         </tr>
         {% else %}
@@ -138,4 +119,13 @@
     </table>
   </div>
 </div>
+</div>{# /dash #}
+{% endblock %}
+
+{% block extra_styles %}
+.inbox-channel { color: var(--bs-secondary-color); font-size: var(--fs-sm); }
+.inbox-channel i { color: var(--house); width: 1rem; text-align: center; }
+.inbox-verified { font-size: var(--fs-2xs); color: var(--tone-brand); }
+.inbox-issue { max-width: 320px; font-size: var(--fs-xs); }
+.ticket-table .ticket-status::before { width: 7px; height: 7px; }
 {% endblock %}
