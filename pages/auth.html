@@ -95,6 +95,27 @@
             </button>
           </form>
 
+          {% if demo_accounts %}
+          <div class="auth-demo">
+            <p class="auth-divider"><span>quick sign-in as a test user (dev only)</span></p>
+            {% for group, accounts in demo_accounts %}
+            <div class="auth-demo-group">{{ group }}</div>
+            <div class="auth-demo-grid">
+              {% for a in accounts %}
+              <button type="button" class="auth-demo-btn"
+                      data-username="{{ a.username }}" data-password="{{ a.password }}"
+                      title="Sign in as {{ a.username }}">
+                <i class="fas {{ a.icon }}"></i>
+                <span class="auth-demo-role">{{ a.label }}</span>
+                <span class="auth-demo-user">{{ a.username }}</span>
+              </button>
+              {% endfor %}
+            </div>
+            {% endfor %}
+            <p class="auth-demo-note">Password for all: <code>{{ demo_accounts[0][1][0].password }}</code></p>
+          </div>
+          {% endif %}
+
           <p class="auth-switch-text">
             Need access?
             <a href="{{ url_for('auth.signup') }}" class="auth-switch-link" data-target="signup">Request an account</a>
@@ -295,13 +316,13 @@
   .auth-forms { position: absolute; inset: 0; left: 0; width: 50%; }
   .auth-form-panel {
     position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-    display: flex; align-items: center; overflow-y: auto;
+    display: flex; align-items: flex-start; overflow-y: auto;
     padding: 48px 64px;
     transition: opacity var(--auth-fade-duration) var(--auth-fade-ease),
                 transform var(--auth-fade-duration) var(--auth-fade-ease),
                 visibility 0s linear;
   }
-  .auth-form-inner { width: 100%; }
+  .auth-form-inner { width: 100%; margin: auto 0; } /* overflow-safe vertical centring */
   .auth-login-panel  { opacity: 1; transform: translateX(0); z-index: 3; }
   .auth-signup-panel {
     opacity: 0; transform: translateX(16px); z-index: 1;
@@ -371,6 +392,22 @@
   .auth-divider { display: flex; align-items: center; gap: 12px; font-size: .75rem; color: var(--auth-muted); margin: 4px 0 18px; }
   .auth-divider::before, .auth-divider::after { content: ''; flex: 1; height: 1px; background: #e5e7eb; }
   .auth-divider span { white-space: nowrap; }
+
+  .auth-demo { margin-top: 18px; }
+  .auth-demo .auth-divider { margin-bottom: 8px; }
+  .auth-demo-group { font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--auth-muted); margin: 10px 0 6px; }
+  .auth-demo-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .auth-demo-btn {
+    display: flex; flex-direction: column; align-items: center; gap: 1px;
+    padding: 6px 4px; border: 1.5px solid #e5e7eb; border-radius: 10px; background: #fff;
+    color: var(--auth-ink); cursor: pointer; transition: border-color .2s, background .2s, transform .15s;
+  }
+  .auth-demo-btn:hover, .auth-demo-btn:focus-visible { border-color: var(--auth-accent); background: #ECEBFA; transform: translateY(-1px); outline: none; }
+  .auth-demo-btn i { color: var(--auth-accent); font-size: .9rem; }
+  @media (max-width: 480px) { .auth-demo-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .auth-demo-role { font-size: .75rem; font-weight: 600; }
+  .auth-demo-user { font-size: .66rem; color: var(--auth-muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .auth-demo-note { font-size: .7rem; color: var(--auth-muted); text-align: center; margin: 8px 0 0; }
 
   .auth-form { display: flex; flex-direction: column; gap: 16px; }
   .auth-field { display: flex; flex-direction: column; gap: 6px; }
@@ -445,6 +482,15 @@
 
 {% block extra_scripts %}
 <script>
+document.querySelectorAll('.auth-demo-btn').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    var form = document.querySelector('#loginPanel form.auth-form');
+    document.getElementById('loginUsername').value = btn.dataset.username;
+    document.getElementById('loginPwd').value = btn.dataset.password;
+    form.submit();
+  });
+});
+
 const API = "/integrations/api/admin-units";
 const APP_NAME = {{ app_name|tojson }};
 

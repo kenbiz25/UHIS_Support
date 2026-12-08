@@ -1,8 +1,9 @@
+import os
 import re
 import secrets
 from urllib.parse import urlparse, urljoin
 
-from flask import Blueprint, render_template, redirect, url_for, flash, request, jsonify, session
+from flask import Blueprint, current_app, render_template, redirect, url_for, flash, request, jsonify, session
 from flask_login import login_user, logout_user, login_required, current_user
 from werkzeug.security import generate_password_hash, check_password_hash
 from models import db, User, Role, Country, AdminLevel1, AdminLevel2, AdminLevel3, LoginAuditLog
@@ -30,6 +31,25 @@ def _unique_username_from_email(email):
     return candidate
 
 auth = Blueprint("auth", __name__)
+
+
+def _demo_accounts():
+    """Grouped one-click test logins for the sign-in page - dev only.
+
+    Shown only in debug mode or with SHOW_DEMO_LOGINS=1, and only for test
+    accounts that actually exist and are active (see seed_test_accounts.py).
+    """
+    if not (current_app.debug or os.getenv("SHOW_DEMO_LOGINS") == "1"):
+        return []
+    from demo_accounts import DEMO_ACCOUNTS, DEMO_PASSWORD
+    existing = {u.username for u in User.query.filter(
+        User.username.in_([a[1] for a in DEMO_ACCOUNTS]), User.is_active.is_(True)).all()}
+    groups = {}
+    for group, username, label, icon, _role, _extra in DEMO_ACCOUNTS:
+        if username in existing:
+            groups.setdefault(group, []).append(
+                {"username": username, "label": label, "icon": icon, "password": DEMO_PASSWORD})
+    return list(groups.items())
 
 
 @auth.route("/login", methods=["GET", "POST"])
@@ -66,7 +86,8 @@ def login():
         db.session.commit()
         flash("Invalid username or password.", "danger")
     countries = Country.query.filter_by(is_active=True).order_by(Country.name).all()
-    return render_template("auth.html", active_view="login", countries=countries)
+    return render_template("auth.html", active_view="login", countries=countries,
+                           demo_accounts=_demo_accounts())
 
 
 @auth.route("/login/oauth/<provider>")
@@ -286,23 +307,28 @@ def signup():
 
         if not username or not full_name or not password:
             flash("Full name, username and password are required.", "danger")
-            return render_template("auth.html", active_view="signup", countries=countries)
+            return render_template("auth.html", active_view="signup", countries=countries,
+                                   demo_accounts=_demo_accounts())
 
         if len(password) < 8:
             flash("Password must be at least 8 characters.", "danger")
-            return render_template("auth.html", active_view="signup", countries=countries)
+            return render_template("auth.html", active_view="signup", countries=countries,
+                                   demo_accounts=_demo_accounts())
 
         if password != confirm:
             flash("Passwords do not match.", "danger")
-            return render_template("auth.html", active_view="signup", countries=countries)
+            return render_template("auth.html", active_view="signup", countries=countries,
+                                   demo_accounts=_demo_accounts())
 
         if User.query.filter_by(username=username).first():
             flash("That username is already taken. Please choose another.", "danger")
-            return render_template("auth.html", active_view="signup", countries=countries)
+            return render_template("auth.html", active_view="signup", countries=countries,
+                                   demo_accounts=_demo_accounts())
 
         if email and User.query.filter_by(email=email).first():
             flash("An account with that email already exists.", "danger")
-            return render_template("auth.html", active_view="signup", countries=countries)
+            return render_template("auth.html", active_view="signup", countries=countries,
+                                   demo_accounts=_demo_accounts())
 
         country_id = request.form.get("country_id", type=int) or None
         admin1_id  = request.form.get("admin1_id",  type=int) or None
@@ -333,7 +359,8 @@ def signup():
         flash(f"Welcome, {full_name}! Your account has been created.", "success")
         return redirect(url_for("dashboard.main"))
 
-    return render_template("auth.html", active_view="signup", countries=countries)
+    return render_template("auth.html", active_view="signup", countries=countries,
+                                   demo_accounts=_demo_accounts())
 
 
 # ── Forgot Password ────────────────────────────────────────────────────────────
